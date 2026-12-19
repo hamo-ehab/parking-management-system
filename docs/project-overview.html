@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parking Management System — نظرة عامة على المشروع</title>
+<style>
+  :root{
+    --navy:#12365e; --navy-2:#1b4b80; --red:#b5121b; --red-soft:#fdecec;
+    --bg:#f3f6fa; --card:#ffffff; --border:#dbe4ee; --text:#1b2a3c; --muted:#5b6b7e;
+    --green:#17874b; --green-soft:#e6f6ec; --amber:#9a6b00; --amber-soft:#fff6df;
+    --radius:16px; --shadow:0 8px 26px rgba(18,54,94,.07);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--text); line-height:1.85;
+    font-family:"Noto Sans Arabic","Noto Kufi Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+    font-size:16px;
+  }
+  .wrap{max-width:1060px; margin:0 auto; padding:28px 20px 60px}
+
+  /* ---------- Header ---------- */
+  .hero{
+    background:linear-gradient(135deg,#ffffff 0%,#eef4fb 100%);
+    border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow);
+    padding:30px 32px; position:relative; overflow:hidden;
+  }
+  .hero::after{
+    content:""; position:absolute; left:-70px; top:-70px; width:240px; height:240px; border-radius:50%;
+    background:radial-gradient(circle,rgba(181,18,27,.09),transparent 70%);
+  }
+  .hero-top{display:flex; align-items:center; gap:18px; flex-wrap:wrap}
+  .hero-logo{
+    height:74px; width:auto; background:#fff; border:1px solid var(--border);
+    border-radius:12px; padding:8px 12px;
+  }
+  .hero-title h1{margin:0; font-size:clamp(24px,3vw,34px); color:var(--navy); line-height:1.35; font-weight:800}
+  .hero-title p{margin:4px 0 0; color:var(--muted); font-size:15px}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:20px}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; padding:5px 13px; border-radius:999px;
+    background:#fff; border:1px solid var(--border); font-size:13.5px; font-weight:600; color:var(--navy);
+  }
+  .chip.red{background:var(--red-soft); border-color:#f3c6c9; color:var(--red)}
+  .chip.green{background:var(--green-soft); border-color:#bfe5cd; color:var(--green)}
+
+  /* ---------- Nav ---------- */
+  .toc{
+    display:flex; flex-wrap:wrap; gap:8px; margin:22px 0 0;
+  }
+  .toc a{
+    text-decoration:none; color:var(--navy); background:#fff; border:1px solid var(--border);
+    padding:7px 15px; border-radius:10px; font-size:14px; font-weight:600; transition:.15s;
+  }
+  .toc a:hover{background:var(--navy); color:#fff; border-color:var(--navy)}
+
+  /* ---------- Sections ---------- */
+  section.card{
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:26px 28px; margin-top:22px;
+  }
+  .sec-head{display:flex; align-items:center; gap:12px; margin-bottom:6px}
+  .sec-num{
+    width:38px; height:38px; flex:none; border-radius:11px; display:grid; place-items:center;
+    background:var(--navy); color:#fff; font-weight:800; font-size:16px; font-family:Tahoma,Arial,sans-serif;
+  }
+  .sec-head h2{margin:0; font-size:22px; color:var(--navy); font-weight:800}
+  .lead{color:#33465c; margin:10px 0 0; font-size:16.5px}
+  .muted{color:var(--muted)}
+  h3.sub{font-size:17px; color:var(--navy); margin:24px 0 10px; display:flex; align-items:center; gap:8px}
+  h3.sub::before{content:""; width:6px; height:20px; border-radius:4px; background:var(--red); display:inline-block}
+
+  /* ---------- Feature cards ---------- */
+  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:16px}
+  .grid2{display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-top:16px}
+  .mini{
+    background:#f8fafd; border:1px solid var(--border); border-radius:14px; padding:18px 18px 16px;
+  }
+  .mini .ico{
+    width:42px; height:42px; border-radius:12px; display:grid; place-items:center; font-size:20px;
+    background:var(--green-soft); margin-bottom:10px;
+  }
+  .mini .ico.red{background:var(--red-soft)}
+  .mini .ico.navy{background:#e7eef8}
+  .mini h4{margin:0 0 6px; font-size:16.5px; color:var(--navy)}
+  .mini p{margin:0; font-size:14.5px; color:#405268}
+  .mini code, .lead code, td code, li code, p code{
+    direction:ltr; unicode-bidi:embed; display:inline-block; font-family:"DejaVu Sans Mono",Consolas,monospace;
+    font-size:.87em; background:#eef2f8; border:1px solid #d9e2ee; border-radius:6px; padding:0 6px; color:#12365e;
+  }
+  .tag{
+    display:inline-block; font-size:12px; font-weight:700; padding:2px 9px; border-radius:999px;
+    margin-inline-start:6px; vertical-align:middle;
+  }
+  .tag.core{background:#e7eef8; color:var(--navy)}
+  .tag.guard{background:var(--amber-soft); color:var(--amber)}
+  .tag.ok{background:var(--green-soft); color:var(--green)}
+
+  /* ---------- Flow example ---------- */
+  .flow{
+    display:flex; align-items:stretch; gap:10px; flex-wrap:wrap; margin-top:16px;
+  }
+  .flow .step{
+    flex:1 1 170px; background:#f8fafd; border:1px dashed #c6d3e3; border-radius:12px; padding:12px 14px;
+    font-size:14px; color:#33465c; position:relative;
+  }
+  .flow .step b{display:block; color:var(--navy); font-size:14.5px; margin-bottom:2px}
+  .flow .arrow{display:grid; place-items:center; color:var(--navy-2); font-size:20px; font-weight:800}
+  .note{
+    margin-top:16px; background:var(--amber-soft); border:1px solid #f1dda6; border-radius:12px;
+    padding:12px 16px; font-size:14.5px; color:#5c4300;
+  }
+  .note b{color:#4a3500}
+
+  /* ---------- Tables ---------- */
+  .tbl-wrap{overflow-x:auto; margin-top:14px; border:1px solid var(--border); border-radius:14px}
+  table{width:100%; border-collapse:collapse; font-size:14.8px; background:#fff}
+  th{
+    background:#f0f4fa; color:var(--navy); text-align:right; padding:11px 14px; font-weight:800;
+    border-bottom:1px solid var(--border); white-space:nowrap;
+  }
+  td{padding:11px 14px; border-bottom:1px solid #edf1f7; vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td.path{white-space:nowrap; font-weight:700; color:var(--navy)}
+  td.path code{background:#eef2f8}
+  tbody tr:hover{background:#fafcfe}
+
+  /* ---------- Folder tree ---------- */
+  .tree{
+    position:relative; direction:ltr; text-align:left; background:#0f1b2b; color:#d8e4f2;
+    border-radius:14px; padding:18px 22px; font-family:"DejaVu Sans Mono",Consolas,monospace;
+    font-size:13.5px; line-height:1.9; overflow-x:auto; margin-top:16px; white-space:pre;
+  }
+  .tree .d{color:#ffd166; font-weight:700}
+  .tree .f{color:#9fd3ff}
+  .tree .c{color:#7e93ab}
+  .tree .ok{color:#9be59b}
+
+  /* ---------- Team ---------- */
+  .team-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:14px; margin-top:16px}
+  .member{
+    display:flex; align-items:center; gap:13px; background:#f8fafd; border:1px solid var(--border);
+    border-radius:14px; padding:14px 16px;
+  }
+  .member.leader{border-color:#e7b9bc; background:linear-gradient(135deg,#fff8f8,#fdf0f0)}
+  .avatar{
+    width:46px; height:46px; flex:none; border-radius:50%; display:grid; place-items:center;
+    background:var(--navy); color:#fff; font-weight:800; font-size:17px; font-family:Tahoma,Arial,sans-serif;
+  }
+  .member.leader .avatar{background:var(--red)}
+  .member .info{min-width:0}
+  .member .name{font-weight:700; color:var(--navy); font-size:15px; line-height:1.5; direction:ltr; text-align:right; unicode-bidi:plaintext}
+  .member .id{
+    display:inline-block; direction:ltr; font-family:"DejaVu Sans Mono",Consolas,monospace;
+    font-size:13px; color:#405268; background:#fff; border:1px solid var(--border); border-radius:7px;
+    padding:1px 9px; margin-top:4px;
+  }
+  .leader-badge{
+    display:inline-block; background:var(--red); color:#fff; font-size:11.5px; font-weight:800;
+    padding:2px 10px; border-radius:999px; margin-inline-start:4px; vertical-align:middle;
+  }
+
+  footer{
+    text-align:center; color:var(--muted); font-size:13px; margin-top:34px; line-height:2;
+  }
+  footer b{color:var(--navy)}
+
+  @media (max-width:820px){
+    .grid3{grid-template-columns:1fr}
+    .grid2{grid-template-columns:1fr}
+    .hero{padding:22px}
+    section.card{padding:20px 18px}
+    .flow .arrow{display:none}
+  }
+  @media print{
+    body{background:#fff}
+    .toc{display:none}
+    section.card,.hero{box-shadow:none; break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= HERO ================= -->
+  <header class="hero">
+    <div class="hero-top">
+      <img class="hero-logo" src="../gui/assets/ecu-logo.png" alt="ECU — Egyptian Chinese University">
+      <div class="hero-title">
+        <h1>Parking Management System</h1>
+        <p>مشروع C++ OOP — الجامعة المصرية الصينية · Egyptian Chinese University</p>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip">C++11</span>
+      <span class="chip">OOP</span>
+      <span class="chip">GTK3 Desktop</span>
+      <span class="chip green">10 Parking Slots</span>
+      <span class="chip">2 Vehicle Types</span>
+      <span class="chip red">Minimum Charge: 1 Hour</span>
+    </div>
+    <nav class="toc" aria-label="فهرس الصفحة">
+      <a href="#idea">1 · المشروع بيعمل إيه؟</a>
+      <a href="#structure">2 · ليه التقسيمة دي؟</a>
+      <a href="#features">3 · العمليات الأساسية</a>
+      <a href="#team">4 · الفريق والـ IDs</a>
+    </nav>
+  </header>
+
+  <!-- ================= 1 · IDEA ================= -->
+  <section class="card" id="idea">
+    <div class="sec-head"><div class="sec-num">1</div><h2>المشروع بيعمل إيه؟</h2></div>
+    <p class="lead">
+      <b>Parking Management System</b> هو برنامج سطح مكتب بسيط بيدير جراج فيه <b>10 مواقف (Slots)</b>.
+      البرنامج بيسجّل دخول العربيات والموتوسيكلات، وبعدين لما تخرج بيحسب الحساب تلقائيًا حسب نوع المركبة وعدد الساعات.
+    </p>
+
+    <div class="grid3">
+      <div class="mini">
+        <div class="ico">🅿️</div>
+        <h4>حجز المواقف</h4>
+        <p>الجراج فيه 10 مواقف مرقّمة من <b>1 لـ 10</b>. كل موقف إما <b>فاضي</b> أو فيه مركبة واحدة. تقدر تختار الموقف بنفسك أو تسيب البرنامج يختار أول موقف فاضي.</p>
+      </div>
+      <div class="mini">
+        <div class="ico red">💰</div>
+        <h4>حساب الحساب</h4>
+        <p>لما المركبة تخرج، البرنامج بيحسب عدد ساعات الوقوف ويضربه في سعر الساعة. <b>العربية = 10 جنيه/ساعة</b> و<b>الموتوسيكل = 5 جنيه/ساعة</b>.</p>
+      </div>
+      <div class="mini">
+        <div class="ico navy">🛡️</div>
+        <h4>حماية من الأخطاء</h4>
+        <p>البرنامج بيرفض أي إدخال غلط: لوحة مكررة، جراج مليان، وقت خروج قبل وقت الدخول، موقف مش موجود أو مشغول.</p>
+      </div>
+    </div>
+
+    <h3 class="sub">مثال سريع يوضّح الفكرة</h3>
+    <div class="flow">
+      <div class="step"><b>1 · ركن</b>عربية لوحتها <code>ABC-123</code> دخلت الساعة <b>8</b> في Slot 3.</div>
+      <div class="arrow">←</div>
+      <div class="step"><b>2 · انتظار</b>العربية واقفة في الجراج، والبرنامج محتفظ بساعة الدخول.</div>
+      <div class="arrow">←</div>
+      <div class="step"><b>3 · خروج</b>خرجت الساعة <b>10</b>، يعني وقفت <b>2</b> ساعة.</div>
+      <div class="arrow">←</div>
+      <div class="step"><b>4 · الحساب</b>عربية × 2 ساعة × 10 جنيه = <b>20 EGP</b>، والموقف يفضى تاني.</div>
+    </div>
+    <div class="note">
+      <b>ملاحظة مهمة:</b> أقل مدة محسوبة هي <b>ساعة واحدة</b>، حتى لو المركبة دخلت وخرجت في نفس الساعة.
+      يعني لو خرجت بعد ربع ساعة، الحساب برضه ساعة واحدة.
+    </div>
+  </section>
+
+  <!-- ================= 2 · STRUCTURE ================= -->
+  <section class="card" id="structure">
+    <div class="sec-head"><div class="sec-num">2</div><h2>ليه عملنا التقسيمة دي؟</h2></div>
+    <p class="lead">
+      المشروع مقسوم لملفات ومجلدات، كل جزء ليه مسؤولية واحدة واضحة. أهم فكرة في التقسيمة هي
+      <b>فصل الـ Core (منطق النظام) عن الـ GUI (واجهة المستخدم)</b>.
+    </p>
+
+    <div class="tree" aria-label="شجرة ملفات المشروع">
+<span class="d">parking-management-system/</span>
+├── <span class="d">include/</span>         <span class="c"># headers: class definitions (Vehicle, Car, Motorcycle, ParkingLot)</span>
+├── <span class="d">src/</span>             <span class="c"># implementation: constructors, parking, removal, fee logic</span>
+├── <span class="d">gui/</span>             <span class="c"># GTK3 desktop interface: window, buttons, dialogs</span>
+├── <span class="d">presentation/</span>    <span class="c"># interactive HTML presentation</span>
+├── <span class="d">docs/</span>            <span class="c"># study files: overview, code explained, speaker script</span>
+├── <span class="f">launch.sh</span>        <span class="c"># compile the project and run the app</span>
+└── <span class="f">README.md</span>        <span class="c"># short project guide</span>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th style="width:150px">المسار</th><th>مسؤول عن إيه؟</th><th>ليه موجود بالشكل ده؟</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="path"><code>include/</code></td>
+            <td>ملفات <b>.h</b> — تعريف الـ Classes: البيانات (`private`) والدوال (`public`).</td>
+            <td>عشان أي ملف تاني يقدر يعرف شكل الـ Class من غير ما يقرأ كل التفاصيل.</td>
+          </tr>
+          <tr>
+            <td class="path"><code>src/</code></td>
+            <td>ملفات <b>.cpp</b> — الكود الفعلي للدوال: الـ Constructors، الحساب، الركن والخروج.</td>
+            <td>فصل التعريف عن التنفيذ، وده أسلوب شائع في C++ وبيخلي الكود منظّم.</td>
+          </tr>
+          <tr>
+            <td class="path"><code>gui/</code></td>
+            <td>واجهة المستخدم بـ GTK3: النافذة، الأزرار، الـ Guide، الـ Team popup، البريزنتيشن.</td>
+            <td>مسؤولية عرض فقط. الـ GUI بينادي دوال الـ Core ومش بيكتب قواعد الجراج بنفسه.</td>
+          </tr>
+          <tr>
+            <td class="path"><code>launch.sh</code></td>
+            <td>أمر واحد بيترجم كل الملفات (compile) وبعدين يشغّل البرنامج.</td>
+            <td>عشان التشغيل يبقى سهل ومتكرر من غير أوامر طويلة.</td>
+          </tr>
+          <tr>
+            <td class="path"><code>presentation/</code></td>
+            <td>بريزنتيشن تفاعلي للمشروع يفتح في المتصفح.</td>
+            <td>للعرض في المناقشة، ومربوط بزرار في البرنامج.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub">ليه فصلنا الـ Core عن الـ GUI؟</h3>
+    <div class="grid2">
+      <div class="mini">
+        <h4>1 · الـ Core يشتغل لوحده</h4>
+        <p>ملفات <code>include/</code> و <code>src/</code> فيها C++ خالص ومفيش أي كود GTK3. يعني قواعد الجراج مش مربوطة بنافذة أو زرار.</p>
+      </div>
+      <div class="mini">
+        <h4>2 · تغيير الواجهة من غير خطر</h4>
+        <p>لو غيّرنا شكل النافذة أو الأزرار بكرة، مش هنلمس منطق الركن والحساب. والعكس صحيح.</p>
+      </div>
+      <div class="mini">
+        <h4>3 · أسهل في الفهم والمراجعة</h4>
+        <p>وأي دكتور يسأل عن الـ OOP، الإجابة كلها في 4 Classes واضحة: <code>Vehicle</code>، <code>Car</code>، <code>Motorcycle</code>، <code>ParkingLot</code>.</p>
+      </div>
+      <div class="mini">
+        <h4>4 · قابلة لإعادة الاستخدام</h4>
+        <p>نفس الـ Core ممكن يتركّب على واجهة تانية (Web أو Console) من غير ما يتغير فيه سطر.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 3 · FEATURES ================= -->
+  <section class="card" id="features">
+    <div class="sec-head"><div class="sec-num">3</div><h2>العمليات الأساسية (Core Features)</h2></div>
+    <p class="lead">كل العمليات دي موجودة في الـ Core (<code>include/</code> + <code>src/</code>)، والـ GUI بينادي عليها مباشرة.</p>
+
+    <h3 class="sub">أولًا · ركن عربية أو موتوسيكل</h3>
+    <div class="grid2">
+      <div class="mini">
+        <div class="ico">🚗</div>
+        <h4>الركن في أول موقف فاضي <code>parkVehicle</code></h4>
+        <p>بتدي الدالة <code>Vehicle*</code>، وهي بتدوّر على أول موقف فاضي من 1 لـ 10 وتركن فيه. لو نجحت بترجع رقم الموقف.</p>
+      </div>
+      <div class="mini">
+        <div class="ico">🎯</div>
+        <h4>الركن في موقف محدد <code>parkVehicleAt</code></h4>
+        <p>نفس الفكرة، لكن بتحدد رقم الموقف بنفسك. لو الموقف مشغول أو الرقم غلط بترجع <code>-1</code>.</p>
+      </div>
+    </div>
+
+    <h3 class="sub">ثانيًا · خروج المركبة وحساب الحساب</h3>
+    <div class="mini">
+      <div class="ico red">🧾</div>
+      <h4>الخروج في <code>removeVehicle</code> + الحساب في <code>calculateFee</code></h4>
+      <p>
+        بتدي الدالة رقم الموقف وساعة الخروج. بتحسب عدد الساعات = <b>ساعة الخروج − ساعة الدخول</b>،
+        ولو الناتج أقل من 1 بتخلّيه <b>1</b> (الحد الأدنى ساعة). بعد كده بتنادي
+        <code>calculateFee(hours)</code> من خلال <code>Vehicle*</code>:
+      </p>
+      <div class="tbl-wrap" style="margin-top:12px">
+        <table>
+          <thead><tr><th>نوع المركبة</th><th>سعر الساعة</th><th>مثال: 2 ساعة</th><th>مثال: 20 دقيقة</th></tr></thead>
+          <tbody>
+            <tr><td><b>Car</b> (عربية)</td><td>10 EGP</td><td>20 EGP</td><td>10 EGP (ساعة كاملة)</td></tr>
+            <tr><td><b>Motorcycle</b> (موتوسيكل)</td><td>5 EGP</td><td>10 EGP</td><td>5 EGP (ساعة كاملة)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:10px">
+        وبعد الحساب، الدالة بتحرّر ذاكرة المركبة بـ <code>delete</code> وتخلي الموقف <code>nullptr</code> يعني <b>فاضي</b> تاني.
+        كمان بترجّع عدد الساعات المحسوبة في الباراميتر <code>chargedHours</code> عشان الواجهة تعرضه.
+      </p>
+    </div>
+
+    <h3 class="sub">ثالثًا · الـ Validation (منع الأخطاء)</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th style="width:230px">الحالة</th><th>الـ Core بيعمل إيه؟</th><th style="width:200px">القيمة الراجعة / النتيجة</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>لوحة مكررة — نفس اللوحة مركونة قبل كده</td>
+            <td>الركن بيترفض لأن <code>findSlotByPlate</code> بيلاقيها.</td>
+            <td><code>parkVehicle</code> / <code>parkVehicleAt</code> ترجع <code>-1</code></td>
+          </tr>
+          <tr>
+            <td>الجراج مليان — الـ 10 مواقف مشغولين</td>
+            <td>مفيش موقف فاضي في الـ loop، فالدالة بتخرج من غير ما تركن.</td>
+            <td><code>parkVehicle</code> ترجع <code>-1</code></td>
+          </tr>
+          <tr>
+            <td>موقف مش موجود (أقل من 1 أو أكبر من 10)</td>
+            <td>فحص المدى <code>slot &lt; 1 || slot &gt; MAX_SLOTS</code>.</td>
+            <td>الركن يرفض بـ <code>-1</code>، والخروج يرفض بـ <code>-1</code></td>
+          </tr>
+          <tr>
+            <td>الموقف المطلوب مشغول أو الموقف فاضي عند الخروج</td>
+            <td>فحص <code>slots[index] != nullptr</code> / <code>== nullptr</code>.</td>
+            <td><code>-1</code></td>
+          </tr>
+          <tr>
+            <td>وقت الخروج قبل وقت الدخول</td>
+            <td>فحص <code>exitHour &lt; entryHour</code> قبل أي حساب.</td>
+            <td><code>removeVehicle</code> ترجع <code>-2</code></td>
+          </tr>
+          <tr>
+            <td>Pointer فاضي (<code>nullptr</code>) جاي للركن</td>
+            <td>فحص <code>vehicle == nullptr</code> في أول الدالة.</td>
+            <td><code>-1</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>ليه الـ Core بيرجع أرقام زي <code>-1</code> و <code>-2</code> بدل ما يطبع رسالة؟</b>
+      عشان الـ Core مايعرفش حاجة عن الشاشة. الـ GUI هو اللي بيترجم الرقم لرسالة مناسبة للمستخدم زي:
+      «Slot 3 is occupied» أو «Exit hour must be after entry hour».
+    </div>
+  </section>
+
+  <!-- ================= 4 · TEAM ================= -->
+  <section class="card" id="team">
+    <div class="sec-head"><div class="sec-num">4</div><h2>أعضاء الفريق والـ IDs</h2></div>
+    <p class="lead">فريق المشروع — C++ OOP Project، الجامعة المصرية الصينية (ECU).</p>
+
+    <div class="team-grid">
+      <div class="member leader">
+        <div class="avatar">م</div>
+        <div class="info">
+          <div class="name">Muhammad Ehab Mus'ad Al-Hussaini <span class="leader-badge">Team Leader</span></div>
+          <div><span class="id">ID: 692500788</span></div>
+        </div>
+      </div>
+      <div class="member">
+        <div class="avatar">م</div>
+        <div class="info">
+          <div class="name">Mostafa Mohamed Hassaan Abdelhafez Hassaan</div>
+          <div><span class="id">ID: 692600475</span></div>
+        </div>
+      </div>
+      <div class="member">
+        <div class="avatar">ع</div>
+        <div class="info">
+          <div class="name">Omar Ahmed Kamal Mohamed Ali</div>
+          <div><span class="id">ID: 692500552</span></div>
+        </div>
+      </div>
+      <div class="member">
+        <div class="avatar">ح</div>
+        <div class="info">
+          <div class="name">Helmy Abobakr Nagy Mohamed Metwaly</div>
+          <div><span class="id">ID: 692500369</span></div>
+        </div>
+      </div>
+      <div class="member">
+        <div class="avatar">م</div>
+        <div class="info">
+          <div class="name">Mohamed Aboubakr Tawfik Ahmed Youssef</div>
+          <div><span class="id">ID: 692500030</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <b>Parking Management System</b> · C++ OOP Project · Egyptian Chinese University<br>
+    ملفات المشروع: <code>include/</code> · <code>src/</code> · <code>gui/</code> · <code>presentation/</code> · <code>docs/</code> · <code>launch.sh</code>
+  </footer>
+</div>
+</body>
+</html>

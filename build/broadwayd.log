@@ -1,0 +1,4 @@
+Listening on /run/user/1000/broadway6.socket
+can't write to clientcan't write to client**
+Gdk:ERROR:../gtk/gdk/broadway/broadwayd.c:61:client_free: assertion failed: (client->disconnect_idle == 0)
+Bail out! Gdk:ERROR:../gtk/gdk/broadway/broadwayd.c:61:client_free: assertion failed: (client->disconnect_idle == 0)

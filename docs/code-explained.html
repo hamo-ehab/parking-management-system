@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parking Management System — شرح الكود والـ OOP</title>
+<style>
+  :root{
+    --navy:#12365e; --navy-2:#1b4b80; --red:#b5121b; --red-soft:#fdecec;
+    --bg:#f3f6fa; --card:#ffffff; --border:#dbe4ee; --text:#1b2a3c; --muted:#5b6b7e;
+    --green:#17874b; --green-soft:#e6f6ec; --amber:#9a6b00; --amber-soft:#fff6df;
+    --purple:#6b3fa0; --purple-soft:#f2ecfa; --code-bg:#0f1b2b;
+    --radius:16px; --shadow:0 8px 26px rgba(18,54,94,.07);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--text); line-height:1.85;
+    font-family:"Noto Sans Arabic","Noto Kufi Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+    font-size:16px;
+  }
+  .wrap{max-width:1100px; margin:0 auto; padding:28px 20px 60px}
+
+  /* ---------- Header ---------- */
+  .hero{
+    background:linear-gradient(135deg,#ffffff 0%,#eef4fb 100%);
+    border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow);
+    padding:30px 32px; position:relative; overflow:hidden;
+  }
+  .hero::after{
+    content:""; position:absolute; left:-70px; top:-70px; width:240px; height:240px; border-radius:50%;
+    background:radial-gradient(circle,rgba(181,18,27,.09),transparent 70%);
+  }
+  .hero-top{display:flex; align-items:center; gap:18px; flex-wrap:wrap}
+  .hero-logo{height:74px; width:auto; background:#fff; border:1px solid var(--border); border-radius:12px; padding:8px 12px}
+  .hero-title h1{margin:0; font-size:clamp(24px,3vw,34px); color:var(--navy); line-height:1.35; font-weight:800}
+  .hero-title p{margin:4px 0 0; color:var(--muted); font-size:15px}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:20px}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; padding:5px 13px; border-radius:999px;
+    background:#fff; border:1px solid var(--border); font-size:13.5px; font-weight:600; color:var(--navy);
+  }
+  .chip.red{background:var(--red-soft); border-color:#f3c6c9; color:var(--red)}
+  .chip.green{background:var(--green-soft); border-color:#bfe5cd; color:var(--green)}
+  .chip.purple{background:var(--purple-soft); border-color:#d9c8ee; color:var(--purple)}
+  .toc{display:flex; flex-wrap:wrap; gap:8px; margin:22px 0 0}
+  .toc a{
+    text-decoration:none; color:var(--navy); background:#fff; border:1px solid var(--border);
+    padding:7px 15px; border-radius:10px; font-size:14px; font-weight:600; transition:.15s;
+  }
+  .toc a:hover{background:var(--navy); color:#fff; border-color:var(--navy)}
+
+  /* ---------- Sections ---------- */
+  section.card{
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:26px 28px; margin-top:22px;
+  }
+  .sec-head{display:flex; align-items:center; gap:12px; margin-bottom:6px}
+  .sec-num{
+    width:38px; height:38px; flex:none; border-radius:11px; display:grid; place-items:center;
+    background:var(--navy); color:#fff; font-weight:800; font-size:16px; font-family:Tahoma,Arial,sans-serif;
+  }
+  .sec-head h2{margin:0; font-size:22px; color:var(--navy); font-weight:800}
+  .lead{color:#33465c; margin:10px 0 0; font-size:16.5px}
+  .muted{color:var(--muted)}
+  h3.sub{font-size:17.5px; color:var(--navy); margin:28px 0 10px; display:flex; align-items:center; gap:8px}
+  h3.sub::before{content:""; width:6px; height:20px; border-radius:4px; background:var(--red); display:inline-block; flex:none}
+  p code, li code, td code, .lead code, .note code, .mini code, .qa code, .step-txt code{
+    direction:ltr; unicode-bidi:embed; display:inline-block; font-family:"DejaVu Sans Mono",Consolas,monospace;
+    font-size:.87em; background:#eef2f8; border:1px solid #d9e2ee; border-radius:6px; padding:0 6px; color:#12365e;
+  }
+  .note{
+    margin-top:16px; background:var(--amber-soft); border:1px solid #f1dda6; border-radius:12px;
+    padding:12px 16px; font-size:14.5px; color:#5c4300;
+  }
+  .note b{color:#4a3500}
+  .note.blue{background:#eaf2fb; border-color:#c8dcf1; color:#1c3a5c}
+  .note.blue b{color:#12365e}
+
+  /* ---------- Tables ---------- */
+  .tbl-wrap{overflow-x:auto; margin-top:14px; border:1px solid var(--border); border-radius:14px}
+  table{width:100%; border-collapse:collapse; font-size:14.6px; background:#fff}
+  th{
+    background:#f0f4fa; color:var(--navy); text-align:right; padding:10px 14px; font-weight:800;
+    border-bottom:1px solid var(--border); white-space:nowrap;
+  }
+  td{padding:10px 14px; border-bottom:1px solid #edf1f7; vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#fafcfe}
+  td.lines{white-space:nowrap; font-family:"DejaVu Sans Mono",Consolas,monospace; font-weight:700; color:var(--navy); font-size:13.5px; text-align:center}
+  td.snip{white-space:nowrap}
+  td.snip code{white-space:nowrap}
+  .concept{font-weight:800; color:var(--navy); white-space:nowrap}
+  .badge{
+    display:inline-block; font-size:11.5px; font-weight:800; padding:2px 9px; border-radius:999px; vertical-align:middle;
+    background:#e7eef8; color:var(--navy);
+  }
+  .badge.red{background:var(--red-soft); color:var(--red)}
+  .badge.green{background:var(--green-soft); color:var(--green)}
+  .badge.purple{background:var(--purple-soft); color:var(--purple)}
+
+  /* ---------- File blocks ---------- */
+  .file-block{
+    border:1px solid var(--border); border-radius:16px; margin-top:22px; overflow:hidden; background:#fff;
+  }
+  .file-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    background:#f0f4fa; border-bottom:1px solid var(--border); padding:12px 18px;
+  }
+  .file-path{
+    direction:ltr; font-family:"DejaVu Sans Mono",Consolas,monospace; font-weight:700; color:var(--navy); font-size:15px;
+  }
+  .file-intro{margin:0; padding:14px 18px 0; font-size:15px; color:#33465c}
+  .file-block .tbl-wrap{margin:14px 18px 18px; border-radius:12px}
+  .copy-btn{
+    border:1px solid var(--border); background:#fff; color:var(--navy); font-weight:700; font-size:12.5px;
+    padding:5px 12px; border-radius:8px; cursor:pointer; font-family:"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif; transition:.15s;
+  }
+  .copy-btn:hover{background:var(--navy); color:#fff; border-color:var(--navy)}
+  pre.code{
+    direction:ltr; text-align:left; background:var(--code-bg); color:#d8e4f2; margin:14px 18px 0;
+    border-radius:12px; padding:16px 0 16px 0; overflow-x:auto;
+    font-family:"DejaVu Sans Mono",Consolas,monospace; font-size:13px; line-height:1.75;
+    counter-reset: line; tab-size:4;
+  }
+  pre.code code{display:block; min-width:max-content}
+  .cl{display:block; counter-increment:line; padding:0 18px 0 56px; position:relative; white-space:pre}
+  .cl::before{
+    content:counter(line); position:absolute; left:0; width:38px; text-align:right;
+    color:#4e637d; font-size:12px; user-select:none;
+  }
+  .cl:hover{background:rgba(255,255,255,.04)}
+  .tok-c{color:#7d93ad; font-style:italic}      /* comment  */
+  .tok-s{color:#9be59b}                           /* string   */
+  .tok-n{color:#ffb86c}                           /* number   */
+  .tok-k{color:#ff7a90; font-weight:600}          /* keyword  */
+  .tok-t{color:#7cc4ff}                           /* type     */
+  .tok-ty{color:#ffd166; font-weight:600}         /* classes  */
+  .tok-fn{color:#c9a7ff}                          /* function */
+  .tok-p{color:#9fb3c9}                           /* preproc  */
+
+  /* ---------- Diagram ---------- */
+  .diagram{
+    margin-top:16px; background:#f8fafd; border:1px solid var(--border); border-radius:14px; padding:22px 18px;
+    direction:ltr; text-align:left; overflow-x:auto;
+  }
+  .diagram-inner{min-width:660px; display:flex; flex-direction:column; align-items:center; gap:0}
+  .d-title{
+    direction:rtl; font-family:"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif; font-size:12.5px; color:var(--muted);
+    margin-bottom:10px; letter-spacing:0;
+  }
+  .d-class{
+    border:2px solid var(--navy); border-radius:12px; background:#fff; min-width:250px; overflow:hidden;
+    box-shadow:0 4px 12px rgba(18,54,94,.08);
+  }
+  .d-class.abstract{border-style:dashed; border-color:var(--purple)}
+  .d-class .d-name{
+    padding:7px 14px; font-family:"DejaVu Sans Mono",Consolas,monospace; font-weight:700; font-size:13.5px;
+    background:var(--navy); color:#fff; text-align:center;
+  }
+  .d-class.abstract .d-name{background:var(--purple)}
+  .d-class .d-body{
+    padding:8px 14px; font-family:"DejaVu Sans Mono",Consolas,monospace; font-size:12.5px; line-height:1.8;
+    color:#25405e; text-align:left;
+  }
+  .d-class .d-body .pv{color:var(--purple); font-weight:700}
+  .d-row{display:flex; gap:60px; justify-content:center; align-items:flex-start}
+  .d-arrow-col{display:flex; flex-direction:column; align-items:center; color:var(--navy-2); font-size:12px; line-height:1.5; padding:4px 0}
+  .d-arrow-col .line{width:2px; height:22px; background:var(--navy-2)}
+  .d-arrow-col .head{font-size:16px; line-height:1}
+  .d-arrow-col .lbl{font-family:"DejaVu Sans Mono",Consolas,monospace; font-size:11.5px; color:var(--navy-2)}
+  .d-lot{
+    margin-top:8px; border:2px solid var(--navy); border-radius:12px; background:#fff; width:100%;
+    box-shadow:0 4px 12px rgba(18,54,94,.08); overflow:hidden;
+  }
+  .d-lot .d-name{padding:7px 14px; font-family:"DejaVu Sans Mono",Consolas,monospace; font-weight:700; font-size:13.5px; background:var(--navy); color:#fff; text-align:center}
+  .d-lot .d-body{padding:12px 16px; font-family:"DejaVu Sans Mono",Consolas,monospace; font-size:12.5px; line-height:2; color:#25405e}
+  .d-lot .d-body .cm{color:#5b6b7e}
+  .d-lot .d-body .hl{color:var(--red); font-weight:700}
+  .d-lot .d-body .hlg{color:var(--green); font-weight:700}
+
+  /* ---------- Stack vs Heap ---------- */
+  .grid2{display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-top:14px}
+  .panel{border:1px solid var(--border); border-radius:14px; overflow:hidden; background:#f8fafd}
+  .panel .p-head{padding:11px 16px; font-weight:800; font-size:15.5px; display:flex; align-items:center; gap:8px}
+  .panel.stack .p-head{background:#e7eef8; color:var(--navy)}
+  .panel.heap .p-head{background:var(--red-soft); color:var(--red)}
+  .panel .p-body{padding:14px 18px 16px; font-size:14.5px}
+  .panel ul{margin:6px 0 0; padding-inline-start:20px}
+  .panel li{margin-bottom:7px}
+  .panel .d-head{font-weight:800; color:var(--navy); font-size:13.5px; margin-bottom:2px}
+
+  /* ---------- Viva ---------- */
+  .qa{border:1px solid var(--border); border-radius:14px; padding:16px 18px; margin-top:14px; background:#fff}
+  .qa .q{display:flex; align-items:flex-start; gap:10px; font-weight:800; color:var(--navy); font-size:16px}
+  .qa .q .mark{
+    flex:none; width:28px; height:28px; border-radius:8px; background:var(--red); color:#fff; display:grid; place-items:center;
+    font-size:13px; font-weight:800; font-family:Tahoma,Arial,sans-serif; margin-top:2px;
+  }
+  .qa .a{display:flex; align-items:flex-start; gap:10px; margin-top:10px; color:#2c3f56; font-size:15px}
+  .qa .a .mark{
+    flex:none; width:28px; height:28px; border-radius:8px; background:var(--green-soft); color:var(--green); display:grid; place-items:center;
+    font-size:13px; font-weight:800; font-family:Tahoma,Arial,sans-serif; margin-top:2px;
+  }
+  .qa .a code{font-size:.86em}
+  .qa .one{display:block; font-weight:700; color:var(--navy); margin-top:6px}
+
+  footer{text-align:center; color:var(--muted); font-size:13px; margin-top:34px; line-height:2}
+  footer b{color:var(--navy)}
+
+  @media (max-width:820px){
+    .grid2{grid-template-columns:1fr}
+    .hero{padding:22px}
+    section.card{padding:20px 16px}
+    pre.code, .file-block .tbl-wrap, .file-intro{margin-left:10px; margin-right:10px}
+    .file-intro{padding-left:8px; padding-right:8px}
+    pre.code{margin-left:10px; margin-right:10px}
+  }
+  @media print{
+    body{background:#fff}
+    .toc{display:none}
+    section.card,.hero,.file-block{box-shadow:none}
+    .file-block{break-inside:auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= HERO ================= -->
+  <header class="hero">
+    <div class="hero-top">
+      <img class="hero-logo" src="../gui/assets/ecu-logo.png" alt="ECU — Egyptian Chinese University">
+      <div class="hero-title">
+        <h1>شرح الكود والـ OOP — Parking Management System</h1>
+        <p>ملفات الـ Core فقط: <code>include/</code> و <code>src/</code> · C++ OOP Project · ECU</p>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip purple">Abstract Class</span>
+      <span class="chip">Inheritance</span>
+      <span class="chip">Polymorphism</span>
+      <span class="chip green">Encapsulation</span>
+      <span class="chip red">Stack vs Heap</span>
+      <span class="chip">4 Classes</span>
+    </div>
+    <nav class="toc" aria-label="فهرس الصفحة">
+      <a href="#map">1 · خريطة مفاهيم الـ OOP</a>
+      <a href="#stackheap">2 · Stack vs Heap</a>
+      <a href="#relation">3 · مين مرتبط بمين؟</a>
+      <a href="#code">4 · شرح الكود سطر بسطر</a>
+      <a href="#viva">5 · أسئلة المناقشة</a>
+    </nav>
+  </header>
+
+  <!-- ================= 1 · OOP MAP ================= -->
+  <section class="card" id="map">
+    <div class="sec-head"><div class="sec-num">1</div><h2>خريطة مفاهيم الـ OOP السريعة (Where is everything?)</h2></div>
+    <p class="lead">
+      الجدول ده هو «الخريطة» اللي تجاوب بيها أي سؤال عن مكان أي مفهوم في الكود. كل مفهوم جنبه الملف والسطر بالظبط.
+    </p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th style="width:190px">المفهوم (Concept)</th><th style="width:250px">الملف والسطر / الدالة</th><th>الشرح ببساطة</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="concept">Encapsulation</td>
+            <td class="snip"><code>include/Vehicle.h</code> أسطر 8–11 و 18–19<br><code>src/Vehicle.cpp</code> أسطر 14–21</td>
+            <td>البيانات <code>plateNumber</code> و <code>entryHour</code> محطوطة <code>private</code>، ومحدش يقدر يقراها أو يعدلها غير من خلال الـ getters: <code>getPlateNumber()</code> و <code>getEntryHour()</code>.</td>
+          </tr>
+          <tr>
+            <td class="concept">Abstract Class &amp;<br>Pure Virtual Function</td>
+            <td class="snip"><code>include/Vehicle.h</code> أسطر 7، 22–23</td>
+            <td><code>Vehicle</code> فيها دوال <code>virtual ... = 0</code>، فبالتالي هي <b>Abstract</b>: مينفعش تعمل منها object مباشرة (<code>Vehicle v;</code> غلط)، ولازم كل كلاس ابن ينفّذ الدالتين دول.</td>
+          </tr>
+          <tr>
+            <td class="concept">Inheritance</td>
+            <td class="snip"><code>include/Car.h</code> سطر 6<br><code>include/Motorcycle.h</code> سطر 6</td>
+            <td><code>class Car : public Vehicle</code> و <code>class Motorcycle : public Vehicle</code>. الوراثة <code>public</code> معناها: كل اللي في <code>Vehicle</code> (الـ getters والـ Constructor) متاح جوه الابن، والابن هو نسخة خاصة من <code>Vehicle</code>.</td>
+          </tr>
+          <tr>
+            <td class="concept">Function Overriding</td>
+            <td class="snip"><code>include/Car.h</code> أسطر 10–11<br><code>src/Car.cpp</code> أسطر 8–15<br><code>src/Motorcycle.cpp</code> أسطر 8–15</td>
+            <td>كل ابن بيكتب نسخته من <code>calculateFee()</code> و <code>getType()</code>: العربية 10/ساعة، الموتوسيكل 5/ساعة. كلمة <code>override</code> بتأكد للمترجم إن الدالة فعلاً بتعمل override لدالة في الأب.</td>
+          </tr>
+          <tr>
+            <td class="concept">Runtime Polymorphism</td>
+            <td class="snip"><code>src/ParkingLot.cpp</code> سطر 92 (calculateFee)<br><code>src/ParkingLot.cpp</code> سطر 137 (getType)<br><code>include/ParkingLot.h</code> سطر 12 (<code>Vehicle* slots[10]</code>)</td>
+            <td>الـ array شايل <code>Vehicle*</code> (Pointers للأب). وقت التشغيل، لما ننادي <code>slots[index]->calculateFee(hours)</code>، البرنامج بيبص على نوع الـ object الحقيقي اللي الـ pointer بيشاور عليه (Car ولا Motorcycle) وينفّذ النسخة الصح.</td>
+          </tr>
+          <tr>
+            <td class="concept">Constructor</td>
+            <td class="snip"><code>src/Vehicle.cpp</code> أسطر 4–7<br><code>src/Car.cpp</code> أسطر 4–5<br><code>src/Motorcycle.cpp</code> أسطر 4–5<br><code>src/ParkingLot.cpp</code> أسطر 4–8</td>
+            <td>بيشتغل أول ما الـ object يتولد. <code>Car</code> و <code>Motorcycle</code> بينادوا Constructor الأب <code>Vehicle(plate, hour)</code> في الـ initializer list. و<code>ParkingLot()</code> بيخلي كل المواست <code>nullptr</code>.</td>
+          </tr>
+          <tr>
+            <td class="concept">Virtual Destructor</td>
+            <td class="snip"><code>include/Vehicle.h</code> سطر 15<br><code>src/Vehicle.cpp</code> أسطر 10–11<br><code>src/ParkingLot.cpp</code> أسطر 10–16 و 95</td>
+            <td><code>virtual ~Vehicle()</code> مكتوب عشان لما نعمل <code>delete slots[index]</code> والـ pointer نوعه <code>Vehicle*</code>، البرنامج ينفّذ Destructor الابن الصح (Car أو Motorcycle) مش الأب بس. الـ Destructor نفسه فاضي لأن مفيش ذاكرة جوه المركبة محتاجة تحرير.</td>
+          </tr>
+          <tr>
+            <td class="concept">Stack vs Heap</td>
+            <td class="snip"><code>include/ParkingLot.h</code> سطر 12<br><code>src/ParkingLot.cpp</code> أسطر 95–96</td>
+            <td>المتغيرات المحلية والـ array of pointers <code>Vehicle* slots[10]</code> على الـ <b>Stack</b> (بتنتهي لوحدها). أما الـ objects الحقيقية <code>new Car(...)</code> و <code>new Motorcycle(...)</code> فبتتعمل على الـ <b>Heap</b>، ولازم <code>delete</code> يحررها — وده اللي بيعمله الـ <code>ParkingLot</code>.</td>
+          </tr>
+          <tr>
+            <td class="concept">Ownership<br>(مين بيملك مين؟)</td>
+            <td class="snip"><code>include/ParkingLot.h</code> أسطر 9–12<br><code>src/ParkingLot.cpp</code> أسطر 31–36، 43–63، 95–96</td>
+            <td>الـ <code>ParkingLot</code> هو اللي «بيملك» الـ 10 pointers: هو بيحفظهم، بيدوّر عليهم، وبيمسحهم في <code>removeVehicle()</code> وفي الـ Destructor بتاعه. مفهوم الـ Ownership ده مشروح تحت في القسم 3.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= 2 · STACK VS HEAP ================= -->
+  <section class="card" id="stackheap">
+    <div class="sec-head"><div class="sec-num">2</div><h2>Stack vs Heap — فين كل حاجة بتتخزن؟</h2></div>
+    <p class="lead">
+      ده سؤال بيتسأل كتير في المناقشة. الفكرة بسيطة: الـ <b>Stack</b> ذاكرة مؤقتة وسريعة بتتنضف لوحدها لما الـ scope يخلص.
+      الـ <b>Heap</b> ذاكرة كبيرة ومرنة، لكن اللي بيتحط فيها بـ <code>new</code> لازم يتشال بـ <code>delete</code> بإيدك.
+    </p>
+
+    <div class="grid2">
+      <div class="panel stack">
+        <div class="p-head">🟦 الـ Stack · بيتنضف لوحده</div>
+        <div class="p-body">
+          <div class="d-head">حاجات موجودة على الـ Stack في الكود بتاعنا:</div>
+          <ul>
+            <li>الـ parameters والـ local variables جوه الدوال: <code>int hours</code>، <code>double fee</code>، <code>int i</code>، <code>int index</code>، <code>int entryHour</code>، <code>Vehicle* vehicle</code>، و<code>int count</code>.</li>
+            <li>الباراميتر <code>int&amp; chargedHours</code> هو reference لمتغير على الـ Stack عند اللي نادى الدالة.</li>
+            <li>الـ array of pointers نفسها: <code>Vehicle* slots[MAX_SLOTS]</code> جوه كلاس <code>ParkingLot</code> — 10 عناوين (Pointers) وخلاص، مش الـ objects نفسها.</li>
+            <li>لما الـ scope يخلص، الـ Stack بيتنضف تلقائيًا.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="panel heap">
+        <div class="p-head">🟥 الـ Heap · بـ new و delete</div>
+        <div class="p-body">
+          <div class="d-head">حاجات موجودة على الـ Heap في الكود بتاعنا:</div>
+          <ul>
+            <li>الـ objects الحقيقية: <code>new Car("ABC-123", 8)</code> و <code>new Motorcycle("MOTO-1", 9)</code>.</li>
+            <li>الـ <code>new</code> بيحصل عند طرف المستخدم/الواجهة اللي بينشئ المركبة، وبعدين بيدي العنوان للـ <code>ParkingLot</code>.</li>
+            <li>الـ <code>ParkingLot</code> بيحتفظ بالـ pointer في <code>slots[i]</code>، ولما العربية تخرج بيعمل <code>delete slots[index]</code> (سطر 95) ثم <code>slots[index] = nullptr</code> (سطر 96).</li>
+            <li>لو نسي الـ <code>delete</code> → <b>Memory Leak</b>. ولو عمل <code>delete</code> وساب الـ pointer زي ما هو → <b>Dangling Pointer</b>. عشان كده بنخليه <code>nullptr</code> فورًا.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="note blue">
+      <b>جملة جاهزة للمناقشة:</b> «الـ <code>ParkingLot</code> مش شايل العربيات جواه، هو شايل <b>Pointers</b> على الـ Heap.
+      الـ array على الـ Stack بحجم 10 عناوين ثابت، أما الـ objects نفسها فبتتعمل بـ <code>new</code> وبتتحرر بـ <code>delete</code>
+      في <code>removeVehicle()</code> أو في Destructor الـ <code>ParkingLot</code>.»
+    </div>
+  </section>
+
+  <!-- ================= 3 · RELATION DIAGRAM ================= -->
+  <section class="card" id="relation">
+    <div class="sec-head"><div class="sec-num">3</div><h2>مين مرتبط بمين؟ (Class Relationships)</h2></div>
+    <p class="lead">
+      العلاقة هنا نوعين: <b>Inheritance</b> (عا = Is-A) بين <code>Vehicle</code> و <code>Car</code>/<code>Motorcycle</code>،
+      و<b>Composition / Ownership</b> (عنده = Has-A) بين <code>ParkingLot</code> والـ <code>Vehicle*</code>.
+    </p>
+
+    <div class="diagram">
+      <div class="d-title">Inheritance (Is-A): Car و Motorcycle هما Vehicle · Ownership (Has-A): ParkingLot عنده Vehicle*</div>
+      <div class="diagram-inner">
+        <div class="d-row">
+          <div class="d-class abstract">
+            <div class="d-name">Vehicle  «abstract»</div>
+            <div class="d-body">
+              <span class="pv">-</span> plateNumber : std::string<br>
+              <span class="pv">-</span> entryHour : int<br>
+              + getPlateNumber() const<br>
+              + getEntryHour() const<br>
+              <span class="pv">+ virtual calculateFee(hours) = 0</span><br>
+              <span class="pv">+ virtual getType() = 0</span>
+            </div>
+          </div>
+        </div>
+        <div class="d-row" style="margin-top:-4px">
+          <div class="d-arrow-col"><span class="line"></span><span class="head">▲</span><span class="lbl">inheritance (public)</span></div>
+          <div style="width:210px"></div>
+          <div class="d-arrow-col"><span class="line"></span><span class="head">▲</span><span class="lbl">inheritance (public)</span></div>
+        </div>
+        <div class="d-row">
+          <div class="d-class">
+            <div class="d-name">Car : public Vehicle</div>
+            <div class="d-body">
+              + calculateFee(hours) override → hours * 10.0<br>
+              + getType() override → "Car"
+            </div>
+          </div>
+          <div class="d-class">
+            <div class="d-name">Motorcycle : public Vehicle</div>
+            <div class="d-body">
+              + calculateFee(hours) override → hours * 5.0<br>
+              + getType() override → "Motorcycle"
+            </div>
+          </div>
+        </div>
+        <div class="d-arrow-col" style="padding-top:10px">
+          <span class="lbl" style="direction:rtl; font-family:'Noto Sans Arabic',sans-serif; font-size:12px">الـ ParkingLot بيشاور على الـ objects دي (Ownership)</span>
+          <span class="line"></span><span class="head">▲</span>
+        </div>
+        <div class="d-lot">
+          <div class="d-name">ParkingLot  «owns 10 Vehicle*»</div>
+          <div class="d-body">
+            MAX_SLOTS = 10<br>
+            Vehicle* slots[10];  <span class="cm">// array of pointers (on the Stack inside the object)</span><br>
+            slots[0] → <span class="hlg">new Car("ABC-123", 8)</span> <span class="cm">// object on the Heap</span><br>
+            slots[1] → nullptr <span class="cm">// empty slot</span><br>
+            slots[2] → <span class="hl">new Motorcycle("MOTO-1", 9)</span> <span class="cm">// object on the Heap</span><br>
+            slots[3..9] → nullptr<br>
+            parkVehicle() · parkVehicleAt() · removeVehicle() <span class="cm">// delete + nullptr</span><br>
+            getSlotInfo() <span class="cm">// calls vehicle-&gt;getType() polymorphically</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note">
+      <b>الفلو في جملة واحدة:</b> <code>ParkingLot</code> شايل <code>Vehicle*</code> ← الـ pointer ممكن يشاور على <code>Car</code> أو <code>Motorcycle</code> (الاتنين وارثين من <code>Vehicle</code>) ← لما ننادي <code>calculateFee()</code> أو <code>getType()</code> من خلال الـ <code>Vehicle*</code>، الـ Polymorphism بيختار النسخة الصح بتاعة الـ object الحقيقي.
+    </div>
+  </section>
+
+  <!-- ================= 4 · LINE BY LINE ================= -->
+  <section class="card" id="code">
+    <div class="sec-head"><div class="sec-num">4</div><h2>شرح الكود سطر بسطر (Line-by-Line Breakdown)</h2></div>
+    <p class="lead">
+      كل ملف من ملفات الـ Core هنا: كود الملف الحقيقي بالأرقام، وبعده جدول بيشرح كل سطر (أو مجموعة أسطر مرتبطة) بيعمل إيه وليه اتكتب كده.
+    </p>
+    <div class="note blue">
+      <b>ملحوظة:</b> طلبك ذكر 7 ملفات، لكن في <code>src/</code> كمان ملف <code>Vehicle.cpp</code> (تنفيذ الـ Constructor والـ getters والـ Destructor)،
+      فشرحناه كمان عشان الشرح يغطي الـ Core بالكامل (8 ملفات).
+    </div>
+
+    <!-- ==================== Vehicle.h ==================== -->
+    <div class="file-block" id="f-vehicle-h">
+      <div class="file-head">
+        <span class="file-path">include/Vehicle.h</span>
+        <span><span class="badge purple">Abstract Base Class</span> <span class="badge">Encapsulation</span> <span class="badge red">Pure Virtual</span></span>
+      </div>
+      <p class="file-intro">ده «الأصل» المشترك لكل المركبات اللي في الجراج: أي مركبة عندها لوحة وساعة دخول، ولازم تعرف تحسب الحساب وتقول نوعها.</p>
+      <script type="text/plain" class="src">
+#pragma once
+#include <string>
+
+// Vehicle is an ABSTRACT base class: it cannot be created directly.
+// It stores the data shared by every vehicle (plate number and entry hour).
+// The = 0 functions are PURE VIRTUAL, so every child class must implement them.
+class Vehicle {
+private:
+    // Encapsulation: private data can only be read through the getters below.
+    std::string plateNumber;
+    int entryHour;
+
+public:
+    Vehicle(const std::string& plate, int hour);
+    virtual ~Vehicle();
+
+    // Simple getters for the private data.
+    std::string getPlateNumber() const;
+    int getEntryHour() const;
+
+    // Pure virtual functions (the two classes below must provide their own version).
+    virtual double calculateFee(int hours) = 0;   // returns the parking fee
+    virtual std::string getType() = 0;            // returns "Car" or "Motorcycle"
+};
+      </script>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th style="width:70px">السطر</th><th style="width:340px">الكود</th><th>بيعمل إيه وليه؟</th></tr></thead>
+          <tbody>
+            <tr><td class="lines">1</td><td class="snip"><code>#pragma once</code></td><td>بيمنع تحميل نفس الهيدر أكتر من مرة في نفس الملف، عشان نتجنب أخطاء إعادة التعريف.</td></tr>
+            <tr><td class="lines">2</td><td class="snip"><code>#include &lt;string&gt;</code></td><td>عشان نقدر نستخدم <code>std::string</code> لرقم اللوحة.</td></tr>
+            <tr><td class="lines">4–6</td><td class="snip">تعليقات</td><td>بتلخّص الفكرة: <code>Vehicle</code> كلاس Abstract، ومش بينفع نعمل منه object مباشر، والدوال اللي بـ <code>= 0</code> لازم كل ابن ينفذها.</td></tr>
+            <tr><td class="lines">7</td><td class="snip"><code>class Vehicle {</code></td><td>بداية تعريف الـ Abstract Base Class.</td></tr>
+            <tr><td class="lines">8</td><td class="snip"><code>private:</code></td><td>أهم مبدأ Encapsulation: البيانات اللي تحت هنا محدش يقدر يوصلها من برا الكلاس.</td></tr>
+            <tr><td class="lines">10</td><td class="snip"><code>std::string plateNumber;</code></td><td>رقم لوحة المركبة — بيانات مشتركة بين كل أنواع المركبات.</td></tr>
+            <tr><td class="lines">11</td><td class="snip"><code>int entryHour;</code></td><td>ساعة دخول المركبة الجراج (من 0 لـ 23).</td></tr>
+            <tr><td class="lines">13</td><td class="snip"><code>public:</code></td><td>الجزء المتاح للاستخدام من برا: الـ Constructor والـ getters والدوال الـ virtual.</td></tr>
+            <tr><td class="lines">14</td><td class="snip"><code>Vehicle(const std::string&amp; plate, int hour);</code></td><td>الـ Constructor بياخد اللوحة والساعة. الباراميتر <code>const &amp;</code> عشان نمرر النص من غير نسخ زايد ونضمن إنه مش هيتعدل.</td></tr>
+            <tr><td class="lines">15</td><td class="snip"><code>virtual ~Vehicle();</code></td><td>Virtual Destructor — ضروري لما نحذف object من نوع ابن من خلال <code>Vehicle*</code>، عشان يتنفذ Destructor الابن.</td></tr>
+            <tr><td class="lines">18</td><td class="snip"><code>std::string getPlateNumber() const;</code></td><td>Getter لرقم اللوحة. كلمة <code>const</code> في الآخر معناها: الدالة دي مش بتعدل أي حاجة في الـ object.</td></tr>
+            <tr><td class="lines">19</td><td class="snip"><code>int getEntryHour() const;</code></td><td>Getter لساعة الدخول — بنفس المنطق.</td></tr>
+            <tr><td class="lines">22</td><td class="snip"><code>virtual double calculateFee(int hours) = 0;</code></td><td>Pure Virtual Function: بترجع الحساب بالجنيه. <code>= 0</code> معناها «مفيش تنفيذ هنا في الأب، كل ابن لازم ينفذها»، وده اللي بيخلي الكلاس Abstract.</td></tr>
+            <tr><td class="lines">23</td><td class="snip"><code>virtual std::string getType() = 0;</code></td><td>Pure Virtual Function بترجع نوع المركبة كنص: <code>"Car"</code> أو <code>"Motorcycle"</code>.</td></tr>
+            <tr><td class="lines">24</td><td class="snip"><code>};</code></td><td>نهاية تعريف الكلاس — الـ <code>;</code> إجبارية بعد قوس الكلاس.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==================== Car.h ==================== -->
+    <div class="file-block" id="f-car-h">
+      <div class="file-head">
+        <span class="file-path">include/Car.h</span>
+        <span><span class="badge">Inheritance</span> <span class="badge green">Overriding</span></span>
+      </div>
+      <p class="file-intro">الكلاس الابن الأول: العربية. هو <code>Vehicle</code>، بس بسعر 10 جنيه في الساعة.</p>
+      <script type="text/plain" class="src">
+#pragma once
+#include "Vehicle.h"
+
+// Car is a Vehicle (inheritance).
+// It gives its own version of calculateFee() and getType().
+class Car : public Vehicle {
+public:
+    Car(const std::string& plate, int hour);
+
+    double calculateFee(int hours) override;   // 10 per hour
+    std::string getType() override;            // returns "Car"
+};
+      </script>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th style="width:70px">السطر</th><th style="width:340px">الكود</th><th>بيعمل إيه وليه؟</th></tr></thead>
+          <tbody>
+            <tr><td class="lines">1</td><td class="snip"><code>#pragma once</code></td><td>حماية من التحميل المكرر للهيدر.</td></tr>
+            <tr><td class="lines">2</td><td class="snip"><code>#include "Vehicle.h"</code></td><td>لازم نضمّن الأب عشان نعرف نورث منه.</td></tr>
+            <tr><td class="lines">6</td><td class="snip"><code>class Car : public Vehicle {</code></td><td>ده سطر الـ <b>Inheritance</b>: <code>Car</code> ابن من <code>Vehicle</code> بوراثة <code>public</code>. يعني كل اللي في الأب متاح في الابن، والـ <code>Car</code> يعتبر <code>Vehicle</code>.</td></tr>
+            <tr><td class="lines">8</td><td class="snip"><code>Car(const std::string&amp; plate, int hour);</code></td><td>Constructor للعربية بياخد نفس بيانات <code>Vehicle</code>، والتنفيذ في <code>Car.cpp</code>.</td></tr>
+            <tr><td class="lines">10</td><td class="snip"><code>double calculateFee(int hours) override;</code></td><td>الابن بيعيد تعريف الدالة بقانونه هو (10 جنيه/ساعة). كلمة <code>override</code> بتخلّي المترجم يتأكد إن فيه دالة بنفس التوقيع في الأب ويرفض لو اتكتبت غلط.</td></tr>
+            <tr><td class="lines">11</td><td class="snip"><code>std::string getType() override;</code></td><td>نفس الفكرة: نسخة <code>Car</code> بترجع <code>"Car"</code>.</td></tr>
+            <tr><td class="lines">12</td><td class="snip"><code>};</code></td><td>نهاية الكلاس.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==================== Motorcycle.h ==================== -->
+    <div class="file-block" id="f-motorcycle-h">
+      <div class="file-head">
+        <span class="file-path">include/Motorcycle.h</span>
+        <span><span class="badge">Inheritance</span> <span class="badge green">Overriding</span></span>
+      </div>
+      <p class="file-intro">الكلاس الابن الثاني: الموتوسيكل. نفس الفكرة بالظبط، لكن بسعر 5 جنيه في الساعة.</p>
+      <script type="text/plain" class="src">
+#pragma once
+#include "Vehicle.h"
+
+// Motorcycle is a Vehicle (inheritance).
+// It gives its own version of calculateFee() and getType().
+class Motorcycle : public Vehicle {
+public:
+    Motorcycle(const std::string& plate, int hour);
+
+    double calculateFee(int hours) override;   // 5 per hour
+    std::string getType() override;            // returns "Motorcycle"
+};
+      </script>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th style="width:70px">السطر</th><th style="width:340px">الكود</th><th>بيعمل إيه وليه؟</th></tr></thead>
+          <tbody>
+            <tr><td class="lines">1</td><td class="snip"><code>#pragma once</code></td><td>حماية من التحميل المكرر.</td></tr>
+            <tr><td class="lines">2</td><td class="snip"><code>#include "Vehicle.h"</code></td><td>ضم الأب عشان الوراثة.</td></tr>
+            <tr><td class="lines">6</td><td class="snip"><code>class Motorcycle : public Vehicle {</code></td><td>الـ Inheritance: <code>Motorcycle</code> برضه <code>Vehicle</code>.</td></tr>
+            <tr><td class="lines">8</td><td class="snip"><code>Motorcycle(const std::string&amp; plate, int hour);</code></td><td>Constructor للموتوسيكل، تنفيذه في <code>Motorcycle.cpp</code>.</td></tr>
+            <tr><td class="lines">10</td><td class="snip"><code>double calculateFee(int hours) override;</code></td><td>نسخة الموتوسيكل من الحساب: 5 جنيه/ساعة.</td></tr>
+            <tr><td class="lines">11</td><td class="snip"><code>std::string getType() override;</code></td><td>بترجع <code>"Motorcycle"</code>.</td></tr>
+            <tr><td class="lines">12</td><td class="snip"><code>};</code></td><td>نهاية الكلاس.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==================== ParkingLot.h ==================== -->
+    <div class="file-block" id="f-parkinglot-h">
+      <div class="file-head">
+        <span class="file-path">include/ParkingLot.h</span>
+        <span><span class="badge">Composition / Ownership</span> <span class="badge red">Vehicle* slots[10]</span></span>
+      </div>
+      <p class="file-intro">ده قلب النظام: كلاس بيمثل الجراج. شايل 10 pointers من نوع <code>Vehicle*</code>، وبيعرّف كل العمليات: ركن، خروج، بحث، وعرض حالة الموقف.</p>
+      <script type="text/plain" class="src">
+#pragma once
+#include <string>
+#include "Vehicle.h"
+
+// ParkingLot owns 10 parking slots.
+// Each slot holds a Vehicle* pointer (or nullptr when the slot is empty).
+// Because the pointers are of type Vehicle*, the lot can hold both
+// Car objects and Motorcycle objects and call their functions polymorphically.
+class ParkingLot {
+private:
+    static const int MAX_SLOTS = 10;
+    Vehicle* slots[MAX_SLOTS];   // index 0 = Slot 1, index 9 = Slot 10
+
+public:
+    ParkingLot();    // makes all slots empty
+    ~ParkingLot();   // deletes every vehicle that is still parked
+
+    // Parks a vehicle in the first empty slot.
+    // Returns the slot number (1 to 10), or -1 if the lot is full
+    // or the same plate number is already parked.
+    int parkVehicle(Vehicle* vehicle);
+
+    // Parks a vehicle in a chosen slot (1 to 10).
+    // Returns the slot number, or -1 if the slot number is invalid,
+    // the slot is occupied, or the same plate number is already parked.
+    int parkVehicleAt(Vehicle* vehicle, int slot);
+
+    // Removes the vehicle in a slot (1 to 10) and returns the fee.
+    // Returns -1 if the slot number is invalid or the slot is empty.
+    // Returns -2 if exitHour is before the vehicle's entry hour.
+    // The number of charged hours is saved in chargedHours.
+    double removeVehicle(int slot, int exitHour, int& chargedHours);
+
+    // Returns how many slots are empty (0 to 10).
+    int getAvailableSlots() const;
+
+    // Returns the total number of slots (10).
+    int getCapacity() const;
+
+    // Returns true if the slot (1 to 10) is empty.
+    bool isSlotEmpty(int slot) const;
+
+    // Returns a short text about a slot (1 to 10), for example:
+    // "Empty"  or  "ABC-123 (Car, entry hour 8)".
+    std::string getSlotInfo(int slot) const;
+
+    // Returns the slot number (1 to 10) of a plate, or -1 if it is not parked.
+    int findSlotByPlate(const std::string& plate) const;
+};
+      </script>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th style="width:70px">السطر</th><th style="width:360px">الكود</th><th>بيعمل إيه وليه؟</th></tr></thead>
+          <tbody>
+            <tr><td class="lines">1–3</td><td class="snip"><code>#pragma once</code> · <code>#include &lt;string&gt;</code> · <code>#include "Vehicle.h"</code></td><td>حماية الهيدر، وضم <code>string</code> للـ getters، وضم <code>Vehicle.h</code> عشان نستخدم <code>Vehicle*</code>.</td></tr>
+            <tr><td class="lines">5–8</td><td class="snip">تعليقات</td><td>بتشرح فكرة الكلاس: عنده 10 مواقف، كل موقف شايل <code>Vehicle*</code> أو <code>nullptr</code>، والـ pointer ده ممكن يشاور على عربية أو موتوسيكل.</td></tr>
+            <tr><td class="lines">9</td><td class="snip"><code>class ParkingLot {</code></td><td>بداية تعريف كلاس الجراج.</td></tr>
+            <tr><td class="lines">10</td><td class="snip"><code>private:</code></td><td>البيانات الداخلية للجراج محدش يوصلها غير من خلال الدوال.</td></tr>
+            <tr><td class="lines">11</td><td class="snip"><code>static const int MAX_SLOTS = 10;</code></td><td>ثابت مشترك بين كل كائنات الكلاس (مش متغير لكل object) بيمثل عدد المواقف. استخدام الاسم <code>MAX_SLOTS</code> بدل الرقم 10 المنتشر بيخلي الكود أوضح وأسهل في التعديل.</td></tr>
+            <tr><td class="lines">12</td><td class="snip"><code>Vehicle* slots[MAX_SLOTS];</code></td><td>أهم سطر في التصميم: <b>Array of 10 Pointers</b> من نوع <code>Vehicle*</code>. مش array من objects — ده اللي يسمح إن الموقف الواحد يحمل <code>Car</code> أو <code>Motorcycle</code> (Polymorphism) و<code>nullptr</code> يعني الموقف فاضي. <code>index 0</code> = Slot 1 و<code>index 9</code> = Slot 10.</td></tr>
+            <tr><td class="lines">14–16</td><td class="snip"><code>ParkingLot();</code> · <code>~ParkingLot();</code></td><td>الـ Constructor بيجهّز الجراج (كل المواست فاضية)، والـ Destructor بينضف: بيعمل <code>delete</code> لأي عربية لسه مركونة.</td></tr>
+            <tr><td class="lines">18–21</td><td class="snip"><code>int parkVehicle(Vehicle* vehicle);</code></td><td>بتركن أول مكان فاضي وبترجع رقم الموقف (1–10)، أو <code>-1</code> لو الجراج مليان أو اللوحة مكررة.</td></tr>
+            <tr><td class="lines">23–26</td><td class="snip"><code>int parkVehicleAt(Vehicle* vehicle, int slot);</code></td><td>بتركن في الموقف اللي المستخدم اختاره (1–10). بترجع رقم الموقف، أو <code>-1</code> لو الرقم غلط أو الموقف مشغول أو اللوحة مكررة.</td></tr>
+            <tr><td class="lines">28–32</td><td class="snip"><code>double removeVehicle(int slot, int exitHour, int&amp; chargedHours);</code></td><td>بتخرج المركبة وبترجع الفاتورة. باراميتر <code>int&amp; chargedHours</code> بالـ <b>Reference</b>: ده مخرج إضافي للدالة (بترجّع ساعات الحساب جواه) لأن الدالة بترجع قيمة واحدة بس. <code>-1</code> = موقف غلط أو فاضي، <code>-2</code> = وقت الخروج قبل الدخول.</td></tr>
+            <tr><td class="lines">34–35</td><td class="snip"><code>int getAvailableSlots() const;</code></td><td>بترجع عدد المواست الفاضية من 0 لـ 10 — <code>const</code> لأنها للقراءة فقط.</td></tr>
+            <tr><td class="lines">37–38</td><td class="snip"><code>int getCapacity() const;</code></td><td>بترجع السعة الكلية (10).</td></tr>
+            <tr><td class="lines">40–41</td><td class="snip"><code>bool isSlotEmpty(int slot) const;</code></td><td>بتقول الموقف رقم <code>slot</code> فاضي ولا لأ.</td></tr>
+            <tr><td class="lines">43–45</td><td class="snip"><code>std::string getSlotInfo(int slot) const;</code></td><td>بترجع نص جاهز للعرض: <code>"Empty"</code> أو <code>"ABC-123 (Car, entry hour 8)"</code>. بيستخدم <code>getType()</code> الـ polymorphic.</td></tr>
+            <tr><td class="lines">47–48</td><td class="snip"><code>int findSlotByPlate(const std::string&amp; plate) const;</code></td><td>بتدوّر على لوحة وترجع رقم الموقف اللي فيه المركبة دي، أو <code>-1</code> لو مش مركونة. بنستخدمها في منع تكرار اللوحة.</td></tr>
+            <tr><td class="lines">49</td><td class="snip"><code>};</code></td><td>نهاية تعريف الكلاس.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==================== Vehicle.cpp ==================== -->
+    <div class="file-block" id="f-vehicle-cpp">
+      <div class="file-head">
+        <span class="file-path">src/Vehicle.cpp</span>
+        <span><span class="badge">Constructor</span> <span class="badge purple">Virtual Destructor</span> <span class="badge green">Getters</span></span>
+      </div>
+      <p class="file-intro">تنفيذ الدوال اللي اتعرّفت في <code>Vehicle.h</code>: تخزين اللوحة والساعة، والـ Virtual Destructor، والـ getters.</p>
+      <script type="text/plain" class="src">
+#include "Vehicle.h"
+
+// Constructor: stores the plate number and the entry hour.
+Vehicle::Vehicle(const std::string& plate, int hour) {
+    plateNumber = plate;
+    entryHour = hour;
+}
+
+// Virtual destructor: lets "delete vehiclePointer" free the correct child object.
+Vehicle::~Vehicle() {
+}
+
+// Returns the plate number of this vehicle.
+std::string Vehicle::getPlateNumber() const {
+    return plateNumber;
+}
+
+// Returns the hour when this vehicle entered the parking lot.
+int Vehicle::getEntryHour() const {
+    return entryHour;
+}
+      </script>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th style="width:70px">السطر</th><th style="width:360px">الكود</th><th>بيعمل إيه وليه؟</th></tr></thead>
+          <tbody>
+            <tr><td class="lines">1</td><td class="snip"><code>#include "Vehicle.h"</code></td><td>ربط ملف التنفيذ بتعريف الكلاس.</td></tr>
+            <tr><td class="lines">4–7</td><td class="snip"><code>Vehicle::Vehicle(const std::string&amp; plate, int hour) { ... }</code></td><td>الـ <code>Vehicle::</code> معناها «الدالة دي تبع كلاس Vehicle». جوه الـ Constructor بنحط اللوحة في <code>plateNumber</code> والساعة في <code>entryHour</code>. الكود ده بيتنفذ تلقائيًا أول ما أي object يتولد (Car أو Motorcycle كمان لأنهم بينادوا الأب).</td></tr>
+            <tr><td class="lines">10–11</td><td class="snip"><code>Vehicle::~Vehicle() { }</code></td><td>الـ Virtual Destructor. جسمه فاضي لأن <code>Vehicle</code> نفسه مش شايل ذاكرة على الـ Heap. وجوده <code>virtual</code> هو المهم: بيضمن إن <code>delete</code> من خلال <code>Vehicle*</code> يستدعي Destructor الابن الصح.</td></tr>
+            <tr><td class="lines">14–16</td><td class="snip"><code>std::string Vehicle::getPlateNumber() const { return plateNumber; }</code></td><td>الـ getter: بيرجّع اللوحة للقارئ. <code>const</code> بتأكد إن الدالة مش بتعدّل الـ object.</td></tr>
+            <tr><td class="lines">19–21</td><td class="snip"><code>int Vehicle::getEntryHour() const { return entryHour; }</code></td><td>بيرجّع ساعة الدخول.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==================== Car.cpp ==================== -->
+    <div class="file-block" id="f-car-cpp">
+      <div class="file-head">
+        <span class="file-path">src/Car.cpp</span>
+        <span><span class="badge green">Overriding</span> <span class="badge">Constructor</span></span>
+      </div>
+      <p class="file-intro">تنفيذ دوال <code>Car</code>: الـ Constructor بينادي الأب، والحساب 10 جنيه/ساعة، والنوع <code>"Car"</code>.</p>
+      <script type="text/plain" class="src">
+#include "Car.h"
+
+// Constructor: passes the plate and hour to the Vehicle constructor.
+Car::Car(const std::string& plate, int hour) : Vehicle(plate, hour) {
+}
+
+// A car costs 10 per hour.
+double Car::calculateFee(int hours) {
+    return hours * 10.0;
+}
+
+// Returns the type name used by the GUI and the slot info text.
+std::string Car::getType() {
+    return "Car";
+}
+      </script>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th style="width:70px">السطر</th><th style="width:360px">الكود</th><th>بيعمل إيه وليه؟</th></tr></thead>
+          <tbody>
+            <tr><td class="lines">1</td><td class="snip"><code>#include "Car.h"</code></td><td>ربط التنفيذ بالتعريف.</td></tr>
+            <tr><td class="lines">4–5</td><td class="snip"><code>Car::Car(const std::string&amp; plate, int hour) : Vehicle(plate, hour) { }</code></td><td>الـ Constructor بيبعت اللوحة والساعة للـ Constructor الأب <code>Vehicle(plate, hour)</code> عن طريق الـ <b>Initializer List</b> (الجزء اللي بعد النقطتين). ده لازم يحصل الأول قبل جسم الابن، لأن الـ <code>plateNumber</code> و<code>entryHour</code> <code>private</code> في الأب ومحدش يقدر يوصلهم مباشرة. جسم الابن فاضي لأن كل حاجة اتخزنت في الأب.</td></tr>
+            <tr><td class="lines">8–10</td><td class="snip"><code>double Car::calculateFee(int hours) { return hours * 10.0; }</code></td><td>الـ <b>Overriding</b>: نسخة العربية من الحساب. ليه <code>10.0</code>؟ عشان الناتج يفضل <code>double</code> مش <code>int</code>، لأن الدالة بترجع <code>double</code>.</td></tr>
+            <tr><td class="lines">13–15</td><td class="snip"><code>std::string Car::getType() { return "Car"; }</code></td><td>بترجع اسم النوع، واللي بيُستخدم في نص الموقف <code>getSlotInfo()</code> وفي الواجهة.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==================== Motorcycle.cpp ==================== -->
+    <div class="file-block" id="f-motorcycle-cpp">
+      <div class="file-head">
+        <span class="file-path">src/Motorcycle.cpp</span>
+        <span><span class="badge green">Overriding</span> <span class="badge">Constructor</span></span>
+      </div>
+      <p class="file-intro">نفس فكرة <code>Car.cpp</code> بالظبط، لكن بسعر 5 جنيه/ساعة والنوع <code>"Motorcycle"</code>.</p>
+      <script type="text/plain" class="src">
+#include "Motorcycle.h"
+
+// Constructor: passes the plate and hour to the Vehicle constructor.
+Motorcycle::Motorcycle(const std::string& plate, int hour) : Vehicle(plate, hour) {
+}
+
+// A motorcycle costs 5 per hour.
+double Motorcycle::calculateFee(int hours) {
+    return hours * 5.0;
+}
+
+// Returns the type name used by the GUI and the slot info text.
+std::string Motorcycle::getType() {
+    return "Motorcycle";
+}
+      </script>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th style="width:70px">السطر</th><th style="width:360px">الكود</th><th>بيعمل إيه وليه؟</th></tr></thead>
+          <tbody>
+            <tr><td class="lines">1</td><td class="snip"><code>#include "Motorcycle.h"</code></td><td>ربط التنفيذ بالتعريف.</td></tr>
+            <tr><td class="lines">4–5</td><td class="snip"><code>Motorcycle::Motorcycle(const std::string&amp; plate, int hour) : Vehicle(plate, hour) { }</code></td><td>نفس أسلوب <code>Car</code>: الـ Constructor بيبعت البيانات للأب <code>Vehicle</code> في الـ initializer list.</td></tr>
+            <tr><td class="lines">8–10</td><td class="snip"><code>double Motorcycle::calculateFee(int hours) { return hours * 5.0; }</code></td><td>الـ Overriding بسعر الموتوسيكل: 5 جنيه/ساعة.</td></tr>
+            <tr><td class="lines">13–15</td><td class="snip"><code>std::string Motorcycle::getType() { return "Motorcycle"; }</code></td><td>بترجع اسم النوع <code>"Motorcycle"</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==================== ParkingLot.cpp ==================== -->
+    <div class="file-block" id="f-parkinglot-cpp">
+      <div class="file-head">
+        <span class="file-path">src/ParkingLot.cpp</span>
+        <span><span class="badge red">Polymorphism</span> <span class="badge">Heap · new/delete</span> <span class="badge green">Validation</span></span>
+      </div>
+      <p class="file-intro">أكبر ملف في الـ Core (152 سطر). فيه كل قواعد الجراج: التهيئة، الركن، الخروج والحساب، والبحث، وعرض حالة المواقف. ركّز على سطر 92 وسطر 95–96 وسطر 137 لأنهم محور المناقشة.</p>
+      <script type="text/plain" class="src">
+#include "ParkingLot.h"
+
+// Constructor: nullptr means the slot is empty.
+ParkingLot::ParkingLot() {
+    for (int i = 0; i < MAX_SLOTS; i++) {
+        slots[i] = nullptr;
+    }
+}
+
+// Destructor: delete every vehicle that is still parked.
+// "delete nullptr" is safe and does nothing.
+ParkingLot::~ParkingLot() {
+    for (int i = 0; i < MAX_SLOTS; i++) {
+        delete slots[i];
+    }
+}
+
+// Parks a vehicle in the first empty slot.
+// Returns the slot number (1 to 10), or -1 when parking fails.
+int ParkingLot::parkVehicle(Vehicle* vehicle) {
+    if (vehicle == nullptr) {
+        return -1;
+    }
+
+    // The same plate number cannot be parked twice.
+    if (findSlotByPlate(vehicle->getPlateNumber()) != -1) {
+        return -1;
+    }
+
+    // Find the first empty slot.
+    for (int i = 0; i < MAX_SLOTS; i++) {
+        if (slots[i] == nullptr) {
+            slots[i] = vehicle;
+            return i + 1;   // slots are numbered 1 to 10 for the user
+        }
+    }
+
+    return -1;   // no empty slot was found, so the lot is full
+}
+
+// Parks a vehicle in a chosen slot (1 to 10).
+// Returns the slot number, or -1 when parking fails.
+int ParkingLot::parkVehicleAt(Vehicle* vehicle, int slot) {
+    if (vehicle == nullptr) {
+        return -1;
+    }
+    if (slot < 1 || slot > MAX_SLOTS) {
+        return -1;
+    }
+
+    // The chosen slot must be empty.
+    if (slots[slot - 1] != nullptr) {
+        return -1;
+    }
+
+    // The same plate number cannot be parked twice.
+    if (findSlotByPlate(vehicle->getPlateNumber()) != -1) {
+        return -1;
+    }
+
+    slots[slot - 1] = vehicle;
+    return slot;
+}
+
+// Removes the vehicle in a slot and returns its parking fee.
+// Special return values: -1 = invalid/empty slot, -2 = exit hour before entry hour.
+double ParkingLot::removeVehicle(int slot, int exitHour, int& chargedHours) {
+    chargedHours = 0;
+
+    if (slot < 1 || slot > MAX_SLOTS) {
+        return -1;
+    }
+
+    int index = slot - 1;
+    if (slots[index] == nullptr) {
+        return -1;
+    }
+
+    int entryHour = slots[index]->getEntryHour();
+    if (exitHour < entryHour) {
+        return -2;
+    }
+
+    // The minimum charge is one hour.
+    int hours = exitHour - entryHour;
+    if (hours < 1) {
+        hours = 1;
+    }
+
+    // POLYMORPHISM: calculateFee() runs the Car or Motorcycle version,
+    // depending on the real object that the Vehicle* pointer points to.
+    double fee = slots[index]->calculateFee(hours);
+
+    chargedHours = hours;
+    delete slots[index];        // free the vehicle's memory
+    slots[index] = nullptr;     // mark the slot as empty again
+    return fee;
+}
+
+// Counts and returns the empty slots.
+int ParkingLot::getAvailableSlots() const {
+    int count = 0;
+    for (int i = 0; i < MAX_SLOTS; i++) {
+        if (slots[i] == nullptr) {
+            count++;
+        }
+    }
+    return count;
+}
+
+// Returns the total number of slots.
+int ParkingLot::getCapacity() const {
+    return MAX_SLOTS;
+}
+
+// Returns true when the slot number is valid and empty.
+bool ParkingLot::isSlotEmpty(int slot) const {
+    if (slot < 1 || slot > MAX_SLOTS) {
+        return false;
+    }
+    return slots[slot - 1] == nullptr;
+}
+
+// Builds a short readable text about one slot.
+std::string ParkingLot::getSlotInfo(int slot) const {
+    if (slot < 1 || slot > MAX_SLOTS) {
+        return "Invalid slot";
+    }
+
+    Vehicle* vehicle = slots[slot - 1];
+    if (vehicle == nullptr) {
+        return "Empty";
+    }
+
+    // POLYMORPHISM: getType() runs the Car or Motorcycle version.
+    std::string info = vehicle->getPlateNumber();
+    info = info + " (" + vehicle->getType();
+    info = info + ", entry hour " + std::to_string(vehicle->getEntryHour()) + ")";
+    return info;
+}
+
+// Finds the slot number of a plate, or -1 if the plate is not parked.
+int ParkingLot::findSlotByPlate(const std::string& plate) const {
+    for (int i = 0; i < MAX_SLOTS; i++) {
+        if (slots[i] != nullptr) {
+            if (slots[i]->getPlateNumber() == plate) {
+                return i + 1;
+            }
+        }
+    }
+    return -1;
+}
+      </script>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th style="width:70px">السطر</th><th style="width:340px">الكود</th><th>بيعمل إيه وليه؟</th></tr></thead>
+          <tbody>
+            <tr><td class="lines">1</td><td class="snip"><code>#include "ParkingLot.h"</code></td><td>ربط التنفيذ بتعريف الكلاس.</td></tr>
+            <tr><td class="lines">4–8</td><td class="snip"><code>ParkingLot::ParkingLot() { for (...) slots[i] = nullptr; }</code></td><td>الـ Constructor: بيلف على الـ 10 عناصر ويخلي كل pointer <code>nullptr</code>، وده معنى «المواقف فاضية». من غير الخطوة دي الـ array هيبقى فيه قيم عشوائية (Garbage) وده خطر.</td></tr>
+            <tr><td class="lines">12–16</td><td class="snip"><code>ParkingLot::~ParkingLot() { for (...) delete slots[i]; }</code></td><td>الـ Destructor: بيعمل <code>delete</code> لأي مركبة لسه مركونة وقت تدمير الجراج. اللي في الموقف الفاضي هو <code>nullptr</code>، و<code>delete nullptr</code> آمن ومش بيعمل حاجة — فمفيش مشكلة إننا ننده على <code>delete</code> لكل العناصر.</td></tr>
+            <tr><td class="lines">20–23</td><td class="snip"><code>int ParkingLot::parkVehicle(Vehicle* vehicle) { if (vehicle == nullptr) return -1; ... }</code></td><td>أول حاجة: حماية من pointer فاضي. لو حد نادانا بـ <code>nullptr</code> نرفض ونرجع <code>-1</code> بدل ما نعمل Crash.</td></tr>
+            <tr><td class="lines">26–28</td><td class="snip"><code>if (findSlotByPlate(vehicle-&gt;getPlateNumber()) != -1) return -1;</code></td><td>الـ Validation الأول: لو اللوحة موجودة قبل كده، نرفض الركن. استخدمنا <code>vehicle-&gt;getPlateNumber()</code> (سهم <code>-&gt;</code> لأننا شغالين بـ pointer).</td></tr>
+            <tr><td class="lines">31–36</td><td class="snip"><code>for (int i = 0; i &lt; MAX_SLOTS; i++) { if (slots[i] == nullptr) { slots[i] = vehicle; return i + 1; } }</code></td><td>بيلف على المواقف بالترتيب، وأول ما يلاقي مكان فاضي بيحط الـ pointer فيه ويرجع رقم الموقف. ليه <code>i + 1</code>؟ لأن الـ array يبدأ من <code>0</code>، لكن المستخدم بيشوف المواقف من <code>1</code> لـ <code>10</code>.</td></tr>
+            <tr><td class="lines">38</td><td class="snip"><code>return -1;</code></td><td>لو الـ loop خلصت ومفيش مكان فاضي، يبقى الجراج مليان → <code>-1</code>.</td></tr>
+            <tr><td class="lines">43–49</td><td class="snip"><code>int ParkingLot::parkVehicleAt(Vehicle* vehicle, int slot) { ... }</code></td><td>نسخة «اختيار الموقف»: نفس فحوصات <code>nullptr</code>، وكمان فحص إن <code>slot</code> في المدى الصحيح من 1 لـ 10 (<code>slot &lt; 1 || slot &gt; MAX_SLOTS</code>).</td></tr>
+            <tr><td class="lines">52–54</td><td class="snip"><code>if (slots[slot - 1] != nullptr) return -1;</code></td><td>الموقف المطلوب لازم يكون فاضي. طرحنا 1 عشان نحوّل رقم الموقف لـ index الـ array.</td></tr>
+            <tr><td class="lines">57–59</td><td class="snip"><code>if (findSlotByPlate(...) != -1) return -1;</code></td><td>نفس منع تكرار اللوحة — حتى لو اخترنا موقف تاني لنفس العربية.</td></tr>
+            <tr><td class="lines">61–62</td><td class="snip"><code>slots[slot - 1] = vehicle; return slot;</code></td><td>الحفظ نفسه: نحط الـ pointer في المكان ونرجع رقم الموقف للتأكيد.</td></tr>
+            <tr><td class="lines">67–68</td><td class="snip"><code>double ParkingLot::removeVehicle(int slot, int exitHour, int&amp; chargedHours) { chargedHours = 0; ... }</code></td><td>بداية الخروج. بنصفّر <code>chargedHours</code> من الأول عشان لو الدالة رفضت، القيمة الراجعة تبقى 0 ومش قيم قديمة.</td></tr>
+            <tr><td class="lines">70–72</td><td class="snip"><code>if (slot &lt; 1 || slot &gt; MAX_SLOTS) return -1;</code></td><td>فحص رقم الموقف: برا المدى → <code>-1</code>.</td></tr>
+            <tr><td class="lines">74–77</td><td class="snip"><code>int index = slot - 1; if (slots[index] == nullptr) return -1;</code></td><td>تحويل الرقم لـ index، ولو الموقف فاضي مفيش حاجة تخرج → <code>-1</code>.</td></tr>
+            <tr><td class="lines">79–82</td><td class="snip"><code>int entryHour = slots[index]-&gt;getEntryHour(); if (exitHour &lt; entryHour) return -2;</code></td><td>بنجيب ساعة الدخول من الـ object. لو وقت الخروج قبل وقت الدخول (حالة غير منطقية) نرفض بـ <code>-2</code> قبل أي حساب.</td></tr>
+            <tr><td class="lines">85–88</td><td class="snip"><code>int hours = exitHour - entryHour; if (hours &lt; 1) hours = 1;</code></td><td>حساب عدد الساعات. لو الفرق 0 (نفس الساعة) أو أقل، بنرفعه لـ 1 — ده تطبيق قاعدة «الحد الأدنى ساعة واحدة».</td></tr>
+            <tr><td class="lines">90–92</td><td class="snip"><code>double fee = slots[index]-&gt;calculateFee(hours);</code></td><td><b>سطر الـ Polymorphism الأهم:</b> الـ pointer نوعه <code>Vehicle*</code>، لكن الدالة اللي بتتنفذ فعليًا بتحدد وقت التشغيل حسب نوع الـ object الحقيقي: لو عربية يشتغل <code>Car::calculateFee()</code> (× 10)، ولو موتوسيكل يشتغل <code>Motorcycle::calculateFee()</code> (× 5). ده الـ Runtime Polymorphism بالـ <code>virtual</code>.</td></tr>
+            <tr><td class="lines">94</td><td class="snip"><code>chargedHours = hours;</code></td><td>بنرجّع عدد الساعات للواجهة عن طريق الـ reference عشان تعرضه للمستخدم.</td></tr>
+            <tr><td class="lines">95–96</td><td class="snip"><code>delete slots[index]; slots[index] = nullptr;</code></td><td>تحرير ذاكرة المركبة من الـ <b>Heap</b> (الـ Virtual Destructor هنا هو اللي يخلي الـ delete ينفذ Destructor الابن الصح)، وبعدين نخلي الـ pointer <code>nullptr</code> عشان الموقف يبقى فاضي ومايحصلش Dangling Pointer (استخدام عنوان محرّر).</td></tr>
+            <tr><td class="lines">97</td><td class="snip"><code>return fee;</code></td><td>نرجّع الفاتورة المحسوبة للـ GUI.</td></tr>
+            <tr><td class="lines">101–109</td><td class="snip"><code>int ParkingLot::getAvailableSlots() const { ... }</code></td><td>بيلف على المواقف ويعدّ اللي قيمته <code>nullptr</code> ويرجع العدد. <code>const</code> لأنها مش بتعدل الجراج.</td></tr>
+            <tr><td class="lines">112–114</td><td class="snip"><code>int ParkingLot::getCapacity() const { return MAX_SLOTS; }</code></td><td>بترجع السعة الكلية للجراج (10) — استخدمنا الثابت <code>MAX_SLOTS</code> بدل الرقم المباشر.</td></tr>
+            <tr><td class="lines">117–122</td><td class="snip"><code>bool ParkingLot::isSlotEmpty(int slot) const { ... return slots[slot - 1] == nullptr; }</code></td><td>فحص المدى الأول (رقم غلط يرجع <code>false</code>)، وبعدين ترجع <code>true</code> لو الـ pointer <code>nullptr</code>.</td></tr>
+            <tr><td class="lines">125–128</td><td class="snip"><code>std::string ParkingLot::getSlotInfo(int slot) const { if (...) return "Invalid slot"; ... }</code></td><td>لو رقم الموقف برا المدى نرجّع نص واضح <code>"Invalid slot"</code>.</td></tr>
+            <tr><td class="lines">130–133</td><td class="snip"><code>Vehicle* vehicle = slots[slot - 1]; if (vehicle == nullptr) return "Empty";</code></td><td>بنجيب الـ pointer في متغير محلي (على الـ Stack)، ولو <code>nullptr</code> نرجّع <code>"Empty"</code>.</td></tr>
+            <tr><td class="lines">136–139</td><td class="snip"><code>vehicle-&gt;getType() ... std::to_string(vehicle-&gt;getEntryHour()) ...</code></td><td>بناء نص الموقف: <code>getPlateNumber()</code> من الأب، و<code>getType()</code> بيتنفذ polymorphically (Car أو Motorcycle)، و<code>std::to_string</code> بتحوّل الساعة لنص عشان نجمعها مع باقي النص، والنتيجة مثلًا: <code>ABC-123 (Car, entry hour 8)</code>.</td></tr>
+            <tr><td class="lines">143–146</td><td class="snip"><code>for (int i = 0; i &lt; MAX_SLOTS; i++) if (slots[i] != nullptr &amp;&amp; slots[i]-&gt;getPlateNumber() == plate) return i + 1;</code></td><td>بحث خطي (Linear Search) باللوحة: بيتجاهل المواقف الفاضية، ولو لقى اللوحة يرجع رقم الموقف (مع +1). لو خلص الـ loop → <code>return -1;</code> سطر 151 يعني «مش موجودة».</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5 · VIVA ==================== -->
+  <section class="card" id="viva">
+    <div class="sec-head"><div class="sec-num">5</div><h2>أسئلة الدكتور المتوقعة في المناقشة (Viva Q&amp;A)</h2></div>
+    <p class="lead">8 أسئلة قصيرة ومباشرة، والإجابات جاهزة بكلام بسيط. لو حفظت الفكرة مش الكلام، هتقدر تجاوب بأي صياغة.</p>
+
+    <div class="qa">
+      <div class="q"><span class="mark">س1</span><span>ليه عملنا <code>Vehicle</code> كلاس Abstract Class؟</span></div>
+      <div class="a"><span class="mark">ج</span><div>لأن مفيش مركبة اسمها «Vehicle» لوحدها في الجراج؛ الموجود عربية أو موتوسيكل. فـ <code>Vehicle</code> بيجمع الحاجات المشتركة (اللوحة وساعة الدخول) وبيفرض شرط على كل ابن: لازم ينفّذ <code>calculateFee()</code> و<code>getType()</code> عن طريق الـ Pure Virtual Functions (<code>= 0</code>). كده مينفعش حد يعمل object من <code>Vehicle</code> وينسى ينفّذ الحساب.<span class="one">لو عايز تختصر: «عشان نضمن إن كل مركبة عندها حساب ونوع، ومينفعش نعمل object من الأب مباشرة.»</span></div></div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="mark">س2</span><span>فين الـ Polymorphism هنا؟ وإيه نوعه؟</span></div>
+      <div class="a"><span class="mark">ج</span><div>في <code>Vehicle* slots[10]</code> (ParkingLot.h سطر 12). الـ array شايل pointers للأب، واللي جواهم فعليًا <code>Car</code> أو <code>Motorcycle</code>. في <code>ParkingLot.cpp</code> سطر 92 بننادي <code>slots[index]-&gt;calculateFee(hours)</code>، وفي سطر 137 بننادي <code>vehicle-&gt;getType()</code>. الـ <code>virtual</code> بيخلي القرار وقت التشغيل (Runtime Polymorphism / Dynamic Binding): نفس السطر ينفّذ نسخة مختلفة حسب نوع الـ object الحقيقي.</div></div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="mark">س3</span><span>ليه حطينا <code>virtual</code> قبل الـ Destructor؟</span></div>
+      <div class="a"><span class="mark">ج</span><div>لما بنعمل <code>delete slots[index]</code> (ParkingLot.cpp سطر 95)، الـ pointer نوعه <code>Vehicle*</code> مش <code>Car*</code>. لو الـ Destructor في الأب مش <code>virtual</code>، البرنامج هينفّذ <code>~Vehicle()</code> بس. لما يكون <code>virtual</code>، البرنامج ينفّذ Destructor الـ object الحقيقي (<code>~Car()</code> أو <code>~Motorcycle()</code>) ثم <code>~Vehicle()</code>. في مشروعنا المركبات مفيهاش ذاكرة جوه، لكنها ممارسة صحيحة واجبة في أي Abstract Base Class.</div></div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="mark">س4</span><span>إيه الفرق بين <code>Stack</code> و <code>Heap</code> في الكود بتاعنا؟</span></div>
+      <div class="a"><span class="mark">ج</span><div>الـ <b>Stack</b>: المتغيرات المحلية والباراميترات (<code>hours</code>، <code>fee</code>، <code>i</code>، <code>vehicle</code>)، والـ array <code>Vehicle* slots[10]</code> نفسها (عناوين بس). بتتنضف لوحدها لما الـ scope يخلص. الـ <b>Heap</b>: الـ objects الحقيقية اللي بتتعمل بـ <code>new Car(...)</code> و<code>new Motorcycle(...)</code>، ودي بتفضل موجودة لحد ما نعمل <code>delete</code> — واللي بيحصل في <code>removeVehicle()</code> وفي Destructor الـ <code>ParkingLot</code>. لو منسينا الـ <code>delete</code> يحصل Memory Leak.</div></div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="mark">س5</span><span>ليه <code>Vehicle* slots[10]</code> ومش <code>Vehicle slots[10]</code>؟</span></div>
+      <div class="a"><span class="mark">ج</span><div>لأسباب: أولًا <code>Vehicle</code> abstract فمينفعش أصلًا نعمل منه object في الـ array. ثانيًا لو حطينا <code>Vehicle</code> objects هنفقد نوع الابن (Object Slicing). ثالثًا لما نشيل ثمن/يخرج أسهل نستخدم <code>nullptr</code> للموقف الفاضي و<code>delete</code> للمركون. رابعًا نفس الـ pointer يقدر يشاور على <code>Car</code> أو <code>Motorcycle</code> → Polymorphism. وساعات بنقول عليها «Array of Pointers» عشان نفرقها عن «Array of Objects».</div></div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="mark">س6</span><span>إيه الفرق بين Overriding و Overloading؟ وفايدة كلمة <code>override</code>؟</span></div>
+      <div class="a"><span class="mark">ج</span><div>الـ <b>Overriding</b>: نفس اسم الدالة ونفس التوقيع في الأب والابن (زي <code>calculateFee(int)</code> في <code>Car</code> و<code>Motorcycle</code>) — وده اللي بيحقق الـ Polymorphism. الـ <b>Overloading</b>: نفس الاسم بتوقيع مختلف (باراميترات مختلفة) في نفس النطاق، وبيتحدد وقت الترجمة. كلمة <code>override</code> في الهيدرز (Car.h سطر 10–11) مش بتغيّر السلوك، بس بتخلي المترجم يتأكد إن الدالة فعلاً بتعمل override صح ويطلع Error لو التوقيع غلط.</div></div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="mark">س7</span><span>مين اللي بيمسح الـ objects من الـ Heap؟ ومتى؟</span></div>
+      <div class="a"><span class="mark">ج</span><div>الـ <code>ParkingLot</code> نفسه، في مكانين: (1) <code>removeVehicle()</code> سطر 95 بيعمل <code>delete slots[index]</code> ثم سطر 96 <code>slots[index] = nullptr</code> عشان مايفضلش dangling pointer. (2) الـ Destructor <code>~ParkingLot()</code> سطر 12–16 بيعمل <code>delete</code> لأي مركبة لسه مركونة وقت ما الجراج نفسه يتدمر، فالذاكرة مش بتتسرب.</div></div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="mark">س8</span><span>ليه <code>removeVehicle</code> بترجع <code>-1</code> و<code>-2</code> بدل ما تطبع رسالة؟ وليه <code>chargedHours</code> بالـ Reference؟</span></div>
+      <div class="a"><span class="mark">ج</span><div>الـ Core ميعرفش حاجة عن الشاشة أو اللغة المستخدمة؛ هو بيرجع «كود حالة» رقمي والواجهة هي اللي تترجمه لرسالة مناسبة. كمان الدالة محتاجة ترجّع حاجتين: الفاتورة (<code>double</code> هي القيمة الراجعة) وعدد الساعات المحسوبة بعد تطبيق حد الساعة الأدنى — فحطينا الساعات في باراميتر <code>int&amp; chargedHours</code> by Reference، وده بيسمح للدالة تعدّل المتغير الأصلي عند اللي نادى.</div></div>
+    </div>
+  </section>
+
+  <footer>
+    <b>Parking Management System</b> · C++ OOP Project · Egyptian Chinese University<br>
+    الملفات المشروحة: <code>include/Vehicle.h</code> · <code>include/Car.h</code> · <code>include/Motorcycle.h</code> · <code>include/ParkingLot.h</code> · <code>src/Vehicle.cpp</code> · <code>src/Car.cpp</code> · <code>src/Motorcycle.cpp</code> · <code>src/ParkingLot.cpp</code>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---- Small C++ syntax highlighter + line numbers (builds the code boxes from the raw script blocks) ----
+  var KW = /^(class|public|private|protected|virtual|override|static|const|return|new|delete|nullptr|if|for|else|while|true|false|using|namespace)$/;
+  var TYPES = /^(int|double|bool|void|char|auto)$/;
+  var CLASSES = /^(std|string|Vehicle|Car|Motorcycle|ParkingLot)$/;
+  var PRE = /^(include|pragma)$/;
+
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function highlight(line) {
+    var tokenRe = /(\/\/.*$)|("(?:[^"\\]|\\.)*")|(#\s*[A-Za-z]+)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)|(\s+)|(.)/g;
+    var out = '';
+    var m;
+    while ((m = tokenRe.exec(line)) !== null) {
+      if (m[1]) {
+        out += '<span class="tok-c">' + esc(m[1]) + '</span>';
+      } else if (m[2]) {
+        out += '<span class="tok-s">' + esc(m[2]) + '</span>';
+      } else if (m[3]) {
+        out += '<span class="tok-p">' + esc(m[3]) + '</span>';
+      } else if (m[4]) {
+        out += '<span class="tok-n">' + m[4] + '</span>';
+      } else if (m[5]) {
+        var w = m[5];
+        var next = line.charAt(m.index + w.length);
+        if (KW.test(w)) out += '<span class="tok-k">' + w + '</span>';
+        else if (TYPES.test(w)) out += '<span class="tok-t">' + w + '</span>';
+        else if (CLASSES.test(w)) out += '<span class="tok-ty">' + w + '</span>';
+        else if (next === '(') out += '<span class="tok-fn">' + w + '</span>';
+        else out += esc(w);
+      } else {
+        out += esc(m[0]);
+      }
+    }
+    return out;
+  }
+
+  var blocks = document.querySelectorAll('script.src');
+  for (var b = 0; b < blocks.length; b++) {
+    var raw = blocks[b].textContent.replace(/^\n+/, '').replace(/\s+$/, '');
+    var lines = raw.split('\n');
+    var html = '';
+    for (var i = 0; i < lines.length; i++) {
+      html += '<span class="cl">' + highlight(lines[i]) + '</span>\n';
+    }
+    var pre = document.createElement('pre');
+    pre.className = 'code';
+    pre.setAttribute('aria-label', 'الكود الكامل للملف');
+    var code = document.createElement('code');
+    code.innerHTML = html;
+    pre.appendChild(code);
+
+    // Add a small toolbar (file name + copy code button)
+    var wrap = document.createElement('div');
+    wrap.className = 'code-wrap';
+    wrap.appendChild(pre);
+    blocks[b].parentNode.insertBefore(wrap, blocks[b].nextSibling);
+
+    (function (rawCode, preEl, blockEl) {
+      var head = blockEl.querySelector('.file-head');
+      if (!head) return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy-btn';
+      btn.textContent = 'Copy code';
+      btn.addEventListener('click', function () {
+        var done = function () {
+          btn.textContent = 'Copied ✓';
+          setTimeout(function () { btn.textContent = 'Copy code'; }, 1400);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(rawCode).then(done, function () {});
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = rawCode;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); done(); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+      });
+      head.appendChild(btn);
+      preEl.setAttribute('data-code', '1');
+    })(raw, pre, blocks[b].parentNode);
+  }
+  var scripts = document.querySelectorAll('script.src');
+  for (var s = 0; s < scripts.length; s++) scripts[s].remove();
+})();
+</script>
+</body>
+</html>

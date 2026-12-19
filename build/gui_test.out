@@ -1,0 +1,122 @@
+=== GUI self-test on the real application code ===
+ok:   main window exists
+ok:   main window title
+ok:   main window is visible
+ok:   lot starts with 10 free slots
+ok:   initial counter text
+ok:   slot 1 starts empty
+ok:   all 10 slot cards start with slot-empty class
+ok:   header contains exactly one GtkImage (the ECU logo)
+ok:   ECU logo loads as a GtkImage (not the fallback badge)
+ok:   logo is a pixbuf image
+ok:   logo pixbuf loaded from gui/assets/ecu-logo.png
+      logo pixbuf size: 96x40
+ok:   logo scaled to 96x40 px (40 px high, real proportions)
+ok:   Guide popup auto-opens at startup
+ok:   guide starts at Step 1 of 6
+ok:   guide step 1 title
+ok:   guide step 1 text
+ok:   guide button says Next on step 1
+ok:   guide advances to step 2
+ok:   guide step 2 title
+ok:   guide step 2 text
+ok:   guide advances to step 3
+ok:   guide step 3 title
+ok:   guide step 3 text
+ok:   guide advances to step 4
+ok:   guide step 4 title
+ok:   guide step 4 text
+ok:   guide advances to step 5
+ok:   guide step 5 title
+ok:   guide step 5 text
+ok:   guide advances to step 6
+ok:   guide step 6 title
+ok:   guide step 6 text
+ok:   last step button says Finish
+ok:   guide table linked
+ok:   Finish closes the guide
+ok:   Guide button reopens the guide
+ok:   reopened guide starts from step 1
+ok:   window X hides the guide without destroying it
+ok:   Skip closes the guide
+ok:   invalid plate is rejected
+ok:   invalid plate sets error style
+ok:   invalid plate does not use a slot
+ok:   plate without letters is rejected
+ok:   park Car ABC-123 (status text)
+ok:   park Car ABC-123 (status class)
+ok:   slot 1 description
+ok:   slot 1 card label
+ok:   slot 1 card becomes occupied
+ok:   counter shows 9 / 10
+ok:   plate entry clears after park
+ok:   park Motorcycle MOTO-1 with typed hour (status text)
+ok:   park Motorcycle MOTO-1 with typed hour (status class)
+ok:   slot 2 description
+ok:   slot 2 card label
+ok:   slot 2 card becomes occupied
+ok:   counter shows 8 / 10
+ok:   duplicate plate rejected (status text)
+ok:   duplicate plate rejected (status class)
+ok:   duplicate plate does not use a slot
+ok:   all 10 slots filled
+ok:   counter shows 0 / 10
+ok:   all 10 slot cards are occupied
+ok:   full lot rejected (status text)
+ok:   full lot rejected (status class)
+ok:   full lot stays full
+ok:   empty remove input rejected (status text)
+ok:   empty remove input rejected (status class)
+ok:   slot 11 rejected (status text)
+ok:   slot 11 rejected (status class)
+ok:   slot 0 rejected (status text)
+ok:   slot 0 rejected (status class)
+ok:   slot 010 rejected (status text)
+ok:   slot 010 rejected (status class)
+ok:   unknown plate rejected (status text)
+ok:   unknown plate rejected (status class)
+ok:   exit hour before entry hour rejected (status text)
+ok:   exit hour before entry hour rejected (status class)
+ok:   failed removal keeps vehicle in slot 1
+ok:   failed removal keeps lot full
+ok:   remove slot 1 (Car, 2 hours, 20.00 EGP) (status text)
+ok:   remove slot 1 (Car, 2 hours, 20.00 EGP) (status class)
+ok:   slot 1 is empty after removal
+ok:   slot 1 card says Empty
+ok:   slot 1 card returns to green/empty style
+ok:   counter shows 1 / 10
+ok:   remove entry clears
+ok:   remove by plate MOTO-1 (minimum 1 hour, 5.00 EGP) (status text)
+ok:   remove by plate MOTO-1 (minimum 1 hour, 5.00 EGP) (status class)
+ok:   slot 2 card returns to empty style
+ok:   remove by plate CAR-3 with typed exit hour 12 (40.00 EGP) (status text)
+ok:   remove by plate CAR-3 with typed exit hour 12 (40.00 EGP) (status class)
+ok:   slot 3 card returns to empty style
+ok:   removing an empty slot rejected (status text)
+ok:   removing an empty slot rejected (status class)
+ok:   remove slot 10 with spaces around the number (40.00 EGP) (status text)
+ok:   remove slot 10 with spaces around the number (40.00 EGP) (status class)
+ok:   slot 10 card returns to empty style
+ok:   remove by plate CAR-4 with same entry/exit hour (10.00 EGP) (status text)
+ok:   remove by plate CAR-4 with same entry/exit hour (10.00 EGP) (status class)
+ok:   counter shows 5 / 10 at end
+ok:   Team popup starts hidden
+ok:   Team button opens the popup
+ok:   Team popup title
+ok:   Team popup shows: Parking Management System Team
+ok:   Team popup shows: TEAM LEADER
+ok:   Team popup shows: Muhammad Ehab Mus'ad Al-Hussaini
+ok:   Team popup shows: 692500788
+ok:   Team popup shows: TEAM MEMBERS
+ok:   Team popup shows: Mostafa Mohamed Hassaan Abdelhafez Hassaan
+ok:   Team popup shows: 692600475
+ok:   Team popup shows: Omar Ahmed Kamal Mohamed Ali
+ok:   Team popup shows: 692500552
+ok:   Team popup shows: Helmy Abobakr Nagy Mohamed Metwaly
+ok:   Team popup shows: 692500369
+ok:   Team popup shows: Mohamed Aboubakr Tawfik Ahmed Youssef
+ok:   Team popup shows: 692500030
+ok:   Team popup shows: Close
+ok:   Close button hides the Team popup
+ok:   window X hides the Team popup
+=== RESULT: 119 checks, 0 failed ===
